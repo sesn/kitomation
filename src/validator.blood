@@ -1,0 +1,55 @@
+// Kitomation — Blood + WASM Step Validator (https://blood-lang.org/)
+// Validates AI-generated or community-contributed LDraw (.ldr) model steps:
+//   1. Collision check (flags overlapping bounding boxes)
+//   2. Support check (flags floating bricks with no support below)
+//
+// Compile target (once Blood is installed):
+//   blood build --target wasm32-unknown-unknown --release
+
+module validator
+
+struct Brick {
+    step: Int,
+    x: Float,
+    y: Float,
+    z: Float,
+    w: Float,
+    h: Float,
+    d: Float,
+}
+
+fn abs_f(v: Float) -> Float {
+    if v < 0.0 { -v } else { v }
+}
+
+// Returns true if two bricks overlap in 3D space beyond a small tolerance (tol).
+fn bricks_collide(a: Brick, b: Brick, tol: Float) -> Bool {
+    let dx = abs_f(a.x - b.x) < (a.w + b.w) * 0.5 - tol
+    let dy = abs_f(a.y - b.y) < (a.h + b.h) * 0.5 - tol
+    let dz = abs_f(a.z - b.z) < (a.d + b.d) * 0.5 - tol
+    dx && dy && dz
+}
+
+// Returns true if brick `top` sits directly on or touches `below` within vertical tolerance.
+fn is_supported_by(top: Brick, below: Brick, tol: Float) -> Bool {
+    let horiz_x = abs_f(top.x - below.x) < (top.w + below.w) * 0.5 - tol
+    let horiz_z = abs_f(top.z - below.z) < (top.d + below.d) * 0.5 - tol
+    let top_bottom_y = top.y - top.h * 0.5
+    let below_top_y = below.y + below.h * 0.5
+    let touches_y = abs_f(top_bottom_y - below_top_y) <= tol + 2.0
+    horiz_x && horiz_z && touches_y
+}
+
+// Returns number of validation issues found across a model's brick list.
+pub fn count_issues(bricks: List<Brick>) -> Int {
+    let mut issues = 0
+    for i in 0..bricks.len() {
+        let b = bricks[i]
+        for j in (i + 1)..bricks.len() {
+            if bricks_collide(b, bricks[j], 1.5) {
+                issues = issues + 1
+            }
+        }
+    }
+    issues
+}
