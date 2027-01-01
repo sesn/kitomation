@@ -340,7 +340,9 @@ let playSpeed = 1;
 let playTimer = null;
 let exploded = false;
 let stars = 0;
+let pickedCorrectBrick = false;
 let ghostMeshes = [];
+const partThumbCache = new Map();
 const placedMeshes = []; // array of arrays per step
 const animations = []; // active brick animations
 
@@ -507,9 +509,40 @@ function goToStep(stepNum, withSound = true) {
   }
 }
 
+function renderPartThumbDataUrl(partId, colorId) {
+  const key = `${partId}-${colorId}`;
+  if (partThumbCache.has(key)) return partThumbCache.get(key);
+  const s = makeManualScene();
+  const blackMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color("#334155"),
+    roughness: 0.28,
+    metalness: 0.04,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.16,
+  });
+  const studRimGeo = new THREE.EdgesGeometry(new THREE.CylinderGeometry(STUD_R, STUD_R, 0.1, 18));
+  const rimDark = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 });
+  const rimLight = new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.25 });
+  const mesh = makeManualBrickMesh(
+    { part: partId, color: Number(colorId), pos: [0, 0, 0], rot: [1, 0, 0, 0, 1, 0, 0, 0, 1] },
+    blackMat, studRimGeo, rimDark, rimLight
+  );
+  s.add(mesh);
+  mesh.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(mesh);
+  const camDir = new THREE.Vector3(-1, 0.72, 1.1).normalize();
+  const cam = fitOrthoCameraToBox(box, 4 / 3, camDir, 1.25);
+  const r = getManualRenderer(168, 126);
+  r.render(s, cam);
+  const url = r.domElement.toDataURL("image/png");
+  partThumbCache.set(key, url);
+  return url;
+}
+
 function setupBuildTray() {
   const tray = $("build-tray");
   const trayItems = $("tray-items");
+  pickedCorrectBrick = false;
   if (!currentModel || currentStep >= currentModel.totalSteps) {
     tray.classList.add("hidden");
     return;
@@ -522,45 +555,79 @@ function setupBuildTray() {
   const targetSpec = PART_SPECS[targetPart.part] || { name: targetPart.part };
   const targetColor = DATA.colors[String(targetPart.color)] || { name: "Brick", hex: "#94a3b8" };
 
-  // Add pulsing ghost meshes for the next step
+  // Add subtle pulsing ghost meshes for the next step (dimmed until brick is picked!)
   nextStepObj.parts.forEach((p) => {
     const g = createBrickMesh(p, DATA.colors, true);
+    g.traverse((c) => {
+      if (c.isMesh && c.material) {
+        c.material = c.material.clone();
+        c.material.opacity = 0.2;
+        c.material.emissiveIntensity = 0.25;
+      }
+    });
     modelGroup.add(g);
     ghostMeshes.push(g);
   });
 
-  // Build 3 choices: 1 right + 2 fun distractors
+  // Build 4 realistic choices pulled from the ACTUAL model's parts bin
   const choices = [
-    { correct: true, label: `${targetColor.name} ${targetSpec.name}`, hex: targetColor.hex },
+    {
+      correct: true,
+      part: targetPart.part,
+      color: targetPart.color,
+      label: `${targetSpec.name}`,
+      sub: targetColor.name,
+      hex: targetColor.hex,
+    },
   ];
-  const allPartKeys = Object.keys(PART_SPECS);
-  const allColorKeys = Object.keys(DATA.colors);
-  while (choices.length < 3) {
-    const rk = allPartKeys[Math.floor(Math.random() * allPartKeys.length)];
-    const rc = allColorKeys[Math.floor(Math.random() * allColorKeys.length)];
-    if (rk === targetPart.part && rc === String(targetPart.color)) continue;
-    const col = DATA.colors[rc];
-    choices.push({ correct: false, label: `${col.name} ${PART_SPECS[rk].name}`, hex: col.hex });
+  const modelPool = [];
+  currentModel.steps.forEach((s) => s.parts.forEach((p) => modelPool.push(p)));
+  let guard = 0;
+  while (choices.length < 4 && guard < 120) {
+    guard++;
+    const rp = modelPool[Math.floor(Math.random() * modelPool.length)];
+    if (!rp) break;
+    if (choices.some((c) => c.part === rp.part && String(c.color) === String(rp.color))) continue;
+    const col = DATA.colors[String(rp.color)] || { name: "Brick", hex: "#94a3b8" };
+    const sp = PART_SPECS[rp.part] || { name: rp.part };
+    choices.push({ correct: false, part: rp.part, color: rp.color, label: sp.name, sub: col.name, hex: col.hex });
   }
   choices.sort(() => Math.random() - 0.5);
 
-  $("tray-message").textContent = `Step ${currentStep + 1}: Pick the ${targetColor.name} ${targetSpec.name}!`;
+  $("tray-message").textContent = `Step ${currentStep + 1} · ① Find & pick ${nextStepObj.parts.length}× ${targetColor.name} ${targetSpec.name}`;
 
   choices.forEach((ch) => {
     const btn = document.createElement("button");
     btn.className = "tray-card";
     if (ch.correct) btn.dataset.correct = "1";
-    btn.innerHTML = `<span class="tray-swatch" style="background:${ch.hex}"></span><span>${ch.label}</span>`;
+    const thumbUrl = renderPartThumbDataUrl(ch.part, ch.color);
+    btn.innerHTML = `
+      <img class="tray-thumb" src="${thumbUrl}" alt="${ch.label}" />
+      <div style="text-align:left;line-height:1.15;">
+        <div style="font-size:0.86rem;font-weight:700;">${ch.label}</div>
+        <div style="font-size:0.72rem;color:#64748b;">${ch.sub}</div>
+      </div>
+    `;
     btn.onclick = () => {
       if (ch.correct) {
-        stars += 1;
-        $("star-count").querySelector("span").textContent = stars;
-        launchConfetti(14);
-        goToStep(currentStep + 1, true);
+        pickedCorrectBrick = true;
+        playSnapSound();
+        document.querySelectorAll(".tray-card").forEach((c) => c.classList.remove("selected", "hint"));
+        btn.classList.add("selected");
+        $("tray-message").textContent = `✅ Got it! ② Now click the glowing green spot on the board to snap it on!`;
+        // Brighten the ghost target so kids see exactly where to snap
+        ghostMeshes.forEach((g) => {
+          g.traverse((c) => {
+            if (c.isMesh && c.material) {
+              c.material.opacity = 0.58;
+              c.material.emissiveIntensity = 0.95;
+            }
+          });
+        });
       } else {
         playBoingSound();
         btn.style.borderColor = "#ff4d5a";
-        $("tray-message").textContent = "Oops! Try another brick! 😊";
+        $("tray-message").textContent = `Not quite — search for the ${targetColor.name} ${targetSpec.name}! 🔍`;
       }
     };
     trayItems.appendChild(btn);
@@ -799,9 +866,14 @@ function wireEvents() {
     raycaster.setFromCamera(pointer, camera);
     const hits = raycaster.intersectObjects(ghostMeshes, true);
     if (hits.length > 0) {
+      if (!pickedCorrectBrick) {
+        playBoingSound();
+        $("tray-message").textContent = "First ① pick the right brick from the tray below! 👇";
+        return;
+      }
       stars += 1;
       $("star-count").querySelector("span").textContent = stars;
-      launchConfetti(14);
+      launchConfetti(16);
       goToStep(currentStep + 1, true);
     }
   });
