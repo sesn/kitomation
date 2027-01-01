@@ -145,10 +145,14 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xd8f3ff);
 scene.fog = new THREE.Fog(0xd8f3ff, 900, 2600);
 
-const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 1, 5000);
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 10, 5000);
 camera.position.set(280, 220, 320);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: "high-performance",
+  logarithmicDepthBuffer: true,
+});
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
@@ -265,9 +269,9 @@ function createBrickMesh(partObj, colors, isGhost = false) {
   const isDark = partObj.color === 0;
   const edgeMat = getEdgeMat(isGhost ? "ghost" : isDark ? "dark" : "light");
 
-  const w = spec.w * STUD - 0.6;
-  const d = spec.d * STUD - 0.6;
-  const h = spec.h * PLATE - 0.4;
+  const w = spec.w * STUD - 0.8;
+  const d = spec.d * STUD - 0.8;
+  const h = spec.h * PLATE - 0.6;
 
   if (spec.shape === "tire") {
     const tireGeo = getCachedGeo(`tire-${w}-${h}`, () => new THREE.CylinderGeometry(w * 0.55, w * 0.55, h * 0.9, 24));
@@ -346,6 +350,10 @@ function createBrickMesh(partObj, colors, isGhost = false) {
     0,     0,     0,     1
   );
   group.applyMatrix4(m);
+  // Subtle inset matching the LDraw contact screen (eliminates coplanar z-fighting)
+  if (!isGhost && (spec.shape === "slope" || spec.shape === "wedge")) {
+    group.scale.multiplyScalar(0.992);
+  }
   group.userData = { basePos: group.position.clone(), baseScale: group.scale.clone(), isGhost };
   return group;
 }
