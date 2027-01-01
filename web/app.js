@@ -784,7 +784,7 @@ function wireEvents() {
   $("mode-build").onclick = () => setMode("build");
   $("mode-2d").onclick = () => openManual2D();
   $("btn-close-manual").onclick = () => $("manual-overlay").classList.add("hidden");
-  $("btn-print-manual").onclick = () => window.print();
+  $("btn-print-manual").onclick = () => printFullGuide();
 
   $("btn-hint").onclick = () => {
     const right = document.querySelector('.tray-card[data-correct="1"]');
@@ -1137,6 +1137,85 @@ function openManual2D() {
   };
 
   showBooklet();
+}
+
+// Render & print the COMPLETE multi-page building guide (ALL steps, 4 per page)
+async function printFullGuide() {
+  if (!currentModel || !manualState) return;
+  const btn = $("btn-print-manual");
+  const origLabel = btn.textContent;
+  btn.disabled = true;
+
+  let containerEl = $("print-booklet");
+  if (!containerEl) {
+    containerEl = document.createElement("div");
+    containerEl.id = "print-booklet";
+    document.querySelector(".manual-modal").appendChild(containerEl);
+  }
+  containerEl.innerHTML = "";
+
+  const { mScene, stepGroups, orangeEdgeMat } = manualState;
+  const root = stepGroups[0]?.parent;
+  root.updateMatrixWorld(true);
+  const fullBox = new THREE.Box3().setFromObject(root);
+  const camDir = new THREE.Vector3(-1, 0.78, 1.05).normalize();
+  const printCam = fitOrthoCameraToBox(fullBox, 780 / 480, camDir, 1.08);
+  const rPrint = getManualRenderer(780, 480);
+
+  stepGroups.forEach((g) => {
+    g.visible = false;
+    g.traverse((obj) => {
+      if (obj.isLineSegments && obj.userData.isBrickEdge) obj.material = obj.userData.origMat;
+    });
+  });
+
+  const total = currentModel.steps.length;
+  for (let i = 0; i < total; i++) {
+    if (i > 0) {
+      stepGroups[i - 1].traverse((obj) => {
+        if (obj.isLineSegments && obj.userData.isBrickEdge) obj.material = obj.userData.origMat;
+      });
+    }
+    const g = stepGroups[i];
+    g.visible = true;
+    g.traverse((obj) => {
+      if (obj.isLineSegments && obj.userData.isBrickEdge) obj.material = orangeEdgeMat;
+    });
+    rPrint.render(mScene, printCam);
+    const stepImg = rPrint.domElement.toDataURL("image/png");
+
+    const stepObj = currentModel.steps[i];
+    const p0 = stepObj.parts[0];
+    const spec = PART_SPECS[p0.part] || { name: p0.part };
+    const col = DATA.colors[String(p0.color)] || { name: "Brick" };
+    const thumb = renderPartThumbDataUrl(p0.part, p0.color);
+
+    const card = document.createElement("div");
+    card.className = "print-step-card";
+    card.innerHTML = `
+      <div class="print-step-head">
+        <div>
+          <span class="print-step-num">${stepObj.step}</span>
+          <span style="font-size:0.68rem;font-weight:800;color:#0369a1;margin-left:5px;">${stepObj.section}</span>
+        </div>
+        <div class="print-part-pill">
+          <img src="${thumb}" alt="${spec.name}" />
+          <span>${stepObj.parts.length}× ${spec.name} · ${col.name}</span>
+        </div>
+      </div>
+      <img class="print-step-img" src="${stepImg}" alt="Step ${stepObj.step}" />
+    `;
+    containerEl.appendChild(card);
+
+    if (i % 6 === 0) {
+      btn.textContent = `⏳ ${i + 1} / ${total}`;
+      await new Promise((r) => requestAnimationFrame(r));
+    }
+  }
+
+  btn.textContent = origLabel;
+  btn.disabled = false;
+  window.print();
 }
 
 // Keyboard arrows flip booklet pages when Manual is open
