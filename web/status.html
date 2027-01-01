@@ -213,10 +213,24 @@
         const isDone = s.status === "done";
         const card = document.createElement("article");
         card.className = `status-card ${isDone ? "done" : ""}`;
+        const palettes = [
+          ["#38bdf8", "#0284c7"],
+          ["#fb7185", "#e11d48"],
+          ["#fbbf24", "#d97706"],
+          ["#4ade80", "#16a34a"],
+          ["#a78bfa", "#7c3aed"],
+        ];
+        const [c1, c2] = palettes[Math.abs(parseInt(s.modelNumber, 10) || 0) % palettes.length];
+        const ownBadge = `
+          <div class="status-thumb" style="background:linear-gradient(135deg,${c1},${c2});display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'Fredoka',sans-serif;">
+            <span style="font-size:2.4rem;line-height:1;">${s.emoji || "🧱"}</span>
+            <span style="font-size:1.25rem;font-weight:700;letter-spacing:0.04em;margin-top:6px;">#${s.modelNumber}</span>
+          </div>
+        `;
         card.innerHTML = `
-          ${s.imgUrl ? `<img class="status-thumb" src="${s.imgUrl}" alt="${s.name}" loading="lazy" />` : ""}
+          ${s.imgUrl ? `<img class="status-thumb" src="${s.imgUrl}" alt="${s.name}" loading="lazy" />` : ownBadge}
           <div class="status-card-head">
-            <span style="font-size:1.7rem;">${s.emoji || "🧱"}</span>
+            <span style="font-size:1.3rem;">${isDone ? "✨" : "🧱"}</span>
             <span class="status-badge ${isDone ? "badge-done" : "badge-planned"}">
               ${isDone ? "✅ Live" : "🚧 Planned"}
             </span>
