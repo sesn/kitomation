@@ -842,7 +842,10 @@ function openManual2D() {
     card.className = "manual-card";
     card.innerHTML = `
       <div class="manual-card-head">
-        <span class="manual-step-num">${stepObj.step}</span>
+        <div style="display:flex;align-items:baseline;gap:6px;">
+          <span class="manual-step-num">${stepObj.step}</span>
+          <span style="font-size:0.7rem;font-weight:800;color:var(--muted);">${stepObj.section}</span>
+        </div>
         <span class="manual-part-badge"><i style="background:${col.hex}"></i>${spec.name}</span>
       </div>
       <img class="manual-shot" alt="Step ${stepObj.step}" />
@@ -858,21 +861,53 @@ function openManual2D() {
 
   // Build a dedicated clean studio scene using exact model meshes
   const mScene = new THREE.Scene();
-  mScene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.85));
-  const key = new THREE.DirectionalLight(0xfffdf7, 1.2);
-  key.position.set(280, 460, 260);
+  mScene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  mScene.environmentIntensity = 0.42;
+  mScene.add(new THREE.HemisphereLight(0xffffff, 0xdbeafe, 0.95));
+  const key = new THREE.DirectionalLight(0xfffdf7, 1.45);
+  key.position.set(220, 480, 260);
   mScene.add(key);
-  const fill = new THREE.DirectionalLight(0xcde7ff, 0.45);
-  fill.position.set(-280, 180, -240);
+  const fill = new THREE.DirectionalLight(0xdbeafe, 0.65);
+  fill.position.set(-280, 220, -200);
   mScene.add(fill);
+
+  // Subtle stud rim material + lifted charcoal for black bricks so every dot pops clearly!
+  const manualColors = {
+    ...DATA.colors,
+    "0": { name: "Black", hex: "#334155", alpha: 1.0 },
+  };
+  const studRimGeo = new THREE.EdgesGeometry(new THREE.CylinderGeometry(STUD_R, STUD_R, 0.1, 18));
+  const studRimDarkMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.42 });
+  const studRimLightMat = new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.25 });
 
   const root = new THREE.Group();
   mScene.add(root);
 
+  const blackManualMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color("#334155"),
+    roughness: 0.28,
+    metalness: 0.04,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.16,
+  });
+
   const stepGroups = currentModel.steps.map((stepObj) => {
     const g = new THREE.Group();
     stepObj.parts.forEach((p) => {
-      const m = createBrickMesh(p, DATA.colors, false);
+      const m = createBrickMesh(p, manualColors, false);
+      // Add crisp rim outline around every stud so dots are super clear even on black bricks
+      const isDark = p.color === 0;
+      const rimMat = isDark ? studRimDarkMat : studRimLightMat;
+      m.traverse((child) => {
+        if (child.isMesh && isDark) {
+          child.material = blackManualMat;
+        }
+        if (child.isMesh && child.geometry === studGeo) {
+          const rim = new THREE.LineSegments(studRimGeo, rimMat);
+          rim.position.y = STUD_H / 2 + 0.15;
+          child.add(rim);
+        }
+      });
       g.add(m);
     });
     root.add(g);
@@ -911,7 +946,7 @@ function openManual2D() {
     vxMin = Math.min(vxMin, v.x); vxMax = Math.max(vxMax, v.x);
     vyMin = Math.min(vyMin, v.y); vyMax = Math.max(vyMax, v.y);
   });
-  const pad = 1.18; // 18% breathing room on all 4 sides
+  const pad = 1.06; // Tight, crisp framing with clean breathing room
   const fitW = (vxMax - vxMin) * pad;
   const fitH = (vyMax - vyMin) * pad;
   const viewH = Math.max(fitH, fitW / aspect);
