@@ -16,7 +16,8 @@
       "status": "planned",
       "builds": 1,
       "kitId": null,
-      "notes": "Rebrickable 2027 \u00b7 50 parts"
+      "notes": "Rebrickable 2027 \u00b7 50 parts",
+      "imgUrl": "assets/previews/6675229.jpg"
     },
     {
       "modelNumber": "4000351",
@@ -43,7 +44,8 @@
       "status": "planned",
       "builds": 1,
       "kitId": null,
-      "notes": "Rebrickable 2026 \u00b7 1600 parts"
+      "notes": "Rebrickable 2026 \u00b7 1600 parts",
+      "imgUrl": "assets/previews/4000048.jpg"
     },
     {
       "modelNumber": "910068",
@@ -745,7 +747,8 @@
       "status": "planned",
       "builds": 3,
       "kitId": null,
-      "notes": "Shark, squid, and angler fish builds."
+      "notes": "Shark, squid, and angler fish builds.",
+      "imgUrl": "assets/previews/31088.jpg"
     },
     {
       "modelNumber": "31074",
