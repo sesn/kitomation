@@ -1,0 +1,15 @@
+{
+  "kits": [
+    {
+      "id": "architect-3128",
+      "modelNumber": "3128",
+      "name": "Architect 3128",
+      "emoji": "\ud83c\udfd7\ufe0f",
+      "accentColor": "#0099ff",
+      "description": "18 independent alternative vehicle, mech, boat & plane builds",
+      "referenceInventory": "31074-1 (Rocket Rally Car)",
+      "modelCount": 18,
+      "dataUrl": "kits/architect-3128.json"
+    }
+  ]
+}

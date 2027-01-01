@@ -1,0 +1,63 @@
+18 independent alternative designs for the 31074 reference inventory
+Open the LDraw (.ldr) files in an LDraw-compatible viewer with the parts library installed. The STEP markers correspond to the printed manual.
+Check one column at a time against regular stock. Each model is built separately. Reference inventory 21212, set 31074-1, excluding spares.
+https://rebrickable.com/sets/31074-1/rocket-rally-car/#parts
+https://rebrickable.com/downloads/
+The stock table uses Rebrickable IDs. The model files use corresponding LDraw identifiers (for example 4079 for seat 4079b). Mould revisions may differ.
+Each build passed counts by design family and colour, a connected graph of intended connections and an approximate mesh intersection screen. The screen uses 99.2% scale per part and excludes intended contact pairs. It does not test clutch, insertion path, stability or wheel travel. No physical kit was tested. Architect contents may vary.
+The model names identify the themes. These are new interpretations, including replacements for the six earlier builds. They differ from the box art and other designers' originals.
+Rendered using the LDraw Parts Library, LDraw.org contributors. Geometry transformed, coloured, shaded and annotated in the PDF.
+https://www.ldraw.org/   https://creativecommons.org/licenses/by/4.0/
+Top-level part credits follow. See LDraw.org for individual subpart credits.
+
+11153   Rolf Osterthun [Rolf]
+11212   Rolf Osterthun [Rolf]
+11477   Owen Burgoyne [C3POwen]
+15068   Owen Burgoyne [C3POwen]
+16091   Philippe Hurbain [Philo]
+2412b   Guy Vivan [guyvivan]
+2431   Santeri Piippo [arezey]
+2456   James Jessiman
+3004   James Jessiman
+3005   James Jessiman
+3020   James Jessiman
+3021   James Jessiman
+3022   James Jessiman
+3023   Orion Pobursky [OrionP]
+3024   James Jessiman
+3031   James Jessiman
+3032   James Jessiman
+3036   James Jessiman
+30414   R. M. Rodinsky [dublar]
+3070b   Chris Dee [cwdee]
+3460   James Jessiman
+3622   James Jessiman
+3666   James Jessiman
+3700   James Jessiman
+3710   James Jessiman
+3749   James Jessiman
+3795   James Jessiman
+4079   James Jessiman
+4176   James Jessiman
+41769   Magnus Forsberg [MagFors]
+41770   Magnus Forsberg [MagFors]
+4282   James Jessiman
+4286   James Jessiman
+47753   Chris BÃ¶hnke [KnightOfTarenta]
+4868b   Michael Heidemann [mikeheide]
+4869   James Jessiman
+50943   Donald Sutter [technog]
+50950   Orion Pobursky [OrionP]
+54200   Orion Pobursky [OrionP]
+55982   Philippe Hurbain [Philo]
+60481   Orion Pobursky [OrionP]
+60581   Rolf Osterthun [Rolf]
+61409   Tim Gould [timgould]
+6141   James Jessiman
+62361   Kevin Roach [KROACH]
+62701   Philippe Hurbain [Philo]
+63864   Tim Gould [timgould]
+6541   James Jessiman
+85984   Magnus Forsberg [MagFors]
+87580   Joerg Sommerer [Brickaneer]
+92402   Massimo Maso [Sirio]

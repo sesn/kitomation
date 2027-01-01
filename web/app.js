@@ -1,0 +1,973 @@
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+// --- Constants (LDraw units: 1 stud = 20 LDU, 1 plate = 8 LDU, 1 brick = 24 LDU) ---
+const STUD = 20;
+const PLATE = 8;
+const STUD_R = 6.0;
+const STUD_H = 4.2;
+
+// Dimensions & shapes for all 51 parts in Architect 3128
+// LDraw convention: long axis is X (w), short axis is Z (d), origin is top surface (stud base).
+const PART_SPECS = {
+  "11153": { w: 4, d: 1, h: 2, shape: "slope", name: "Curved Slope 1×4" },
+  "11212": { w: 3, d: 3, h: 1, shape: "plate", name: "Plate 3×3" },
+  "11477": { w: 2, d: 1, h: 2, shape: "slope", name: "Curved Slope 1×2" },
+  "15068": { w: 2, d: 2, h: 2, shape: "slope", name: "Curved Slope 2×2" },
+  "16091": { w: 1, d: 1, h: 1, shape: "plate", name: "Panel / Bracket 1×1" },
+  "2412b": { w: 2, d: 1, h: 1, shape: "grille", name: "Grille Tile 1×2" },
+  "2431":  { w: 4, d: 1, h: 1, shape: "tile", name: "Tile 1×4" },
+  "2456":  { w: 6, d: 2, h: 3, shape: "brick", name: "Brick 2×6" },
+  "3004":  { w: 2, d: 1, h: 3, shape: "brick", name: "Brick 1×2" },
+  "3005":  { w: 1, d: 1, h: 3, shape: "brick", name: "Brick 1×1" },
+  "3020":  { w: 4, d: 2, h: 1, shape: "plate", name: "Plate 2×4" },
+  "3021":  { w: 3, d: 2, h: 1, shape: "plate", name: "Plate 2×3" },
+  "3022":  { w: 2, d: 2, h: 1, shape: "plate", name: "Plate 2×2" },
+  "3023":  { w: 2, d: 1, h: 1, shape: "plate", name: "Plate 1×2" },
+  "3024":  { w: 1, d: 1, h: 1, shape: "plate", name: "Plate 1×1" },
+  "3031":  { w: 4, d: 4, h: 1, shape: "plate", name: "Plate 4×4" },
+  "3032":  { w: 6, d: 4, h: 1, shape: "plate", name: "Plate 4×6" },
+  "3036":  { w: 8, d: 6, h: 1, shape: "plate", name: "Plate 6×8" },
+  "30414": { w: 4, d: 1, h: 3, shape: "brick", name: "Brick 1×4 w/ Studs" },
+  "3070b": { w: 1, d: 1, h: 1, shape: "tile", name: "Tile 1×1" },
+  "3460":  { w: 8, d: 1, h: 1, shape: "plate", name: "Plate 1×8" },
+  "3622":  { w: 3, d: 1, h: 3, shape: "brick", name: "Brick 1×3" },
+  "3666":  { w: 6, d: 1, h: 1, shape: "plate", name: "Plate 1×6" },
+  "3700":  { w: 2, d: 1, h: 3, shape: "technic", name: "Axle Brick 1×2" },
+  "3710":  { w: 4, d: 1, h: 1, shape: "plate", name: "Plate 1×4" },
+  "3749":  { w: 1.6, d: 0.4, h: 0.4, shape: "axle", name: "Axle Pin" },
+  "3795":  { w: 6, d: 2, h: 1, shape: "plate", name: "Plate 2×6" },
+  "4079":  { w: 2, d: 2, h: 3, shape: "seat", name: "Seat 2×2" },
+  "4176":  { w: 6, d: 2, h: 2, shape: "slope", name: "Slope 2×6" },
+  "41769": { w: 4, d: 2, h: 1, shape: "wedge", name: "Wedge Plate 2×4 R" },
+  "41770": { w: 4, d: 2, h: 1, shape: "wedge", name: "Wedge Plate 2×4 L" },
+  "4282":  { w: 16, d: 2, h: 1, shape: "plate", name: "Plate 2×16" },
+  "4286":  { w: 3, d: 1, h: 3, shape: "slope", name: "Slope 1×3" },
+  "47753": { w: 4, d: 4, h: 3, shape: "slope", name: "Wedge Slope 4×4" },
+  "4868b": { w: 2, d: 1, h: 2, shape: "round", name: "Jet Engine" },
+  "4869":  { w: 2, d: 1, h: 2, shape: "round", name: "Engine Nozzle" },
+  "50943": { w: 2, d: 2, h: 1, shape: "plate", name: "Slope Scoop 2×2" },
+  "50950": { w: 3, d: 1, h: 2, shape: "slope", name: "Curved Slope 1×3" },
+  "54200": { w: 1, d: 1, h: 2, shape: "slope", name: "Cheese Slope 1×1" },
+  "55982": { w: 1.8, d: 1.8, h: 1.8, shape: "wheel", name: "Wheel Rim" },
+  "60481": { w: 2, d: 1, h: 6, shape: "slope", name: "Slope 65° 2×1×2" },
+  "60581": { w: 4, d: 1, h: 3, shape: "brick", name: "Panel 1×4×3" },
+  "61409": { w: 2, d: 1, h: 2, shape: "grille", name: "Grille Slope 1×2" },
+  "6141":  { w: 1, d: 1, h: 1, shape: "round", name: "Round Plate 1×1" },
+  "62361": { w: 4, d: 2, h: 1, shape: "plate", name: "Mudguard Arch" },
+  "62701": { w: 2, d: 2, h: 1, shape: "plate", name: "Engine Intake" },
+  "63864": { w: 3, d: 1, h: 1, shape: "tile", name: "Tile 1×3" },
+  "6541":  { w: 1, d: 1, h: 3, shape: "technic", name: "Technic Brick 1×1" },
+  "85984": { w: 2, d: 1, h: 2, shape: "slope", name: "Slope 1×2" },
+  "87580": { w: 2, d: 2, h: 1, shape: "jumper", name: "Jumper Plate 2×2" },
+  "92402": { w: 2.8, d: 2.8, h: 2.2, shape: "tire", name: "Tire" },
+};
+
+// --- Sound Engine (Web Audio API) ---
+let soundEnabled = true;
+let audioCtx = null;
+function ensureAudio() {
+  if (!soundEnabled) return null;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function playSnapSound() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(520 + Math.random() * 140, now);
+  osc.frequency.exponentialRampToValueAtTime(160, now + 0.065);
+  gain.gain.setValueAtTime(0.22, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.075);
+}
+function playFanfare() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  notes.forEach((freq, i) => {
+    const now = ctx.currentTime + i * 0.1;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.36);
+  });
+}
+function playBoingSound() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(220, now);
+  osc.frequency.exponentialRampToValueAtTime(140, now + 0.15);
+  gain.gain.setValueAtTime(0.16, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.19);
+}
+
+// --- Confetti ---
+function launchConfetti(count = 48) {
+  const layer = document.getElementById("confetti-layer");
+  const colors = ["#ff4d5a", "#ffca28", "#0099ff", "#22c55e", "#8b5cf6", "#ff7f11"];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement("div");
+    el.className = "confetti-piece";
+    el.style.left = `${30 + Math.random() * 40}%`;
+    el.style.top = `${35 + Math.random() * 20}%`;
+    el.style.background = colors[i % colors.length];
+    el.style.setProperty("--dx", `${(Math.random() - 0.5) * 650}px`);
+    el.style.setProperty("--dy", `${-220 + Math.random() * 540}px`);
+    el.style.setProperty("--rot", `${(Math.random() - 0.5) * 720}deg`);
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 1900);
+  }
+}
+
+// --- Three.js Scene Setup ---
+const container = document.getElementById("canvas-container");
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xd8f3ff);
+scene.fog = new THREE.Fog(0xd8f3ff, 900, 2600);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 1, 5000);
+camera.position.set(280, 220, 320);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.92;
+container.appendChild(renderer.domElement);
+
+// Subtle studio environment map for stud sheen without washing out colors
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.25;
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.minDistance = 80;
+controls.maxDistance = 1200;
+
+// Balanced Studio Lighting (rich, saturated colors)
+scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.65));
+const sun = new THREE.DirectionalLight(0xfffdf7, 1.1);
+sun.position.set(320, 540, 300);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 50;
+sun.shadow.camera.far = 1600;
+const d = 380;
+sun.shadow.camera.left = -d;
+sun.shadow.camera.right = d;
+sun.shadow.camera.top = d;
+sun.shadow.camera.bottom = -d;
+scene.add(sun);
+
+const rim = new THREE.DirectionalLight(0xcde7ff, 0.35);
+rim.position.set(-280, 220, -240);
+scene.add(rim);
+
+// Toybox floor grid
+const floorGeo = new THREE.CircleGeometry(900, 64);
+const floorMat = new THREE.MeshStandardMaterial({ color: 0xf4f9ff, roughness: 0.9 });
+const floor = new THREE.Mesh(floorGeo, floorMat);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+const grid = new THREE.GridHelper(900, 45, 0xbae6fd, 0xdbeafe);
+grid.position.y = 0.5;
+scene.add(grid);
+
+const modelGroup = new THREE.Group();
+scene.add(modelGroup);
+
+// --- Brick Geometry Builder ---
+const studGeo = new THREE.CylinderGeometry(STUD_R, STUD_R, STUD_H, 16);
+const matCache = new Map();
+
+function getMaterial(colorId, colors, isGhost = false) {
+  const key = `${colorId}-${isGhost ? "g" : "s"}`;
+  if (matCache.has(key)) return matCache.get(key);
+  const info = colors[String(colorId)] || { hex: "#94a3b8", alpha: 1.0 };
+  const baseColor = new THREE.Color(info.hex);
+  const mat = isGhost
+    ? new THREE.MeshStandardMaterial({
+        color: 0x22c55e,
+        transparent: true,
+        opacity: 0.42,
+        emissive: 0x16a34a,
+        emissiveIntensity: 0.65,
+      })
+    : new THREE.MeshPhysicalMaterial({
+        color: baseColor,
+        roughness: info.alpha < 1 ? 0.08 : 0.28,
+        metalness: colorId === 179 ? 0.65 : 0.02,
+        clearcoat: info.alpha < 1 ? 0.85 : 0.35,
+        clearcoatRoughness: info.alpha < 1 ? 0.08 : 0.2,
+        transparent: info.alpha < 1,
+        opacity: info.alpha,
+      });
+  matCache.set(key, mat);
+  return mat;
+}
+
+function createBrickMesh(partObj, colors, isGhost = false) {
+  const spec = PART_SPECS[partObj.part] || { w: 1, d: 2, h: 1, shape: "plate", name: partObj.part };
+  const group = new THREE.Group();
+  const mat = getMaterial(partObj.color, colors, isGhost);
+  const isDark = partObj.color === 0;
+  const edgeMat = new THREE.LineBasicMaterial({
+    color: isGhost ? 0x15803d : isDark ? 0xffffff : 0x0f172a,
+    transparent: true,
+    opacity: isGhost ? 0.85 : isDark ? 0.28 : 0.2,
+  });
+
+  const w = spec.w * STUD - 0.6;
+  const d = spec.d * STUD - 0.6;
+  const h = spec.h * PLATE - 0.4;
+
+  if (spec.shape === "tire") {
+    const tireGeo = new THREE.CylinderGeometry(w * 0.55, w * 0.55, h * 0.9, 24);
+    const mesh = new THREE.Mesh(tireGeo, mat);
+    mesh.rotation.z = Math.PI / 2;
+    mesh.castShadow = !isGhost;
+    group.add(mesh);
+  } else if (spec.shape === "wheel") {
+    const wheelGeo = new THREE.CylinderGeometry(w * 0.46, w * 0.46, h * 0.85, 20);
+    const mesh = new THREE.Mesh(wheelGeo, mat);
+    mesh.rotation.z = Math.PI / 2;
+    mesh.castShadow = !isGhost;
+    group.add(mesh);
+  } else if (spec.shape === "round") {
+    const cylGeo = new THREE.CylinderGeometry(w * 0.48, w * 0.48, h, 20);
+    const mesh = new THREE.Mesh(cylGeo, mat);
+    mesh.position.y = -h / 2;
+    mesh.castShadow = !isGhost;
+    group.add(mesh);
+  } else if (spec.shape === "axle") {
+    const axGeo = new THREE.CylinderGeometry(3.2, 3.2, d, 12);
+    const mesh = new THREE.Mesh(axGeo, mat);
+    mesh.rotation.x = Math.PI / 2;
+    group.add(mesh);
+  } else {
+    // Standard brick / plate / tile / grille / slope / wedge / seat
+    // In LDraw, origin y=0 is the TOP surface (stud base); body extends down (-Y in Three.js).
+    const bodyGeo = new THREE.BoxGeometry(w, h, d);
+    const mesh = new THREE.Mesh(bodyGeo, mat);
+    mesh.position.y = -h / 2;
+    mesh.castShadow = !isGhost;
+    mesh.receiveShadow = !isGhost;
+    group.add(mesh);
+
+    const wire = new THREE.LineSegments(new THREE.EdgesGeometry(bodyGeo), edgeMat);
+    wire.position.y = -h / 2;
+    group.add(wire);
+
+    // Add studs on top for bricks/plates/technic/jumper/wedge
+    if (["brick", "plate", "technic", "wedge"].includes(spec.shape)) {
+      const sxCount = Math.max(1, Math.round(spec.w));
+      const szCount = Math.max(1, Math.round(spec.d));
+      for (let ix = 0; ix < sxCount; ix++) {
+        for (let iz = 0; iz < szCount; iz++) {
+          const stud = new THREE.Mesh(studGeo, mat);
+          stud.position.set(
+            (ix - (sxCount - 1) / 2) * STUD,
+            STUD_H / 2,
+            (iz - (szCount - 1) / 2) * STUD
+          );
+          group.add(stud);
+        }
+      }
+    } else if (spec.shape === "jumper") {
+      const stud = new THREE.Mesh(studGeo, mat);
+      stud.position.set(0, STUD_H / 2, 0);
+      group.add(stud);
+    } else if (spec.shape === "grille") {
+      for (let i = -2; i <= 2; i++) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.5, d - 2), mat);
+        bar.position.set(i * 6.2, 0.7, 0);
+        group.add(bar);
+      }
+    }
+  }
+
+  // Convert LDraw transform (Y-down) to Three.js (Y-up)
+  const [x, y, z] = partObj.pos;
+  const r = partObj.rot;
+  const m = new THREE.Matrix4().set(
+    r[0], -r[1],  r[2],  x,
+   -r[3],  r[4], -r[5], -y,
+    r[6], -r[7],  r[8],  z,
+    0,     0,     0,     1
+  );
+  group.applyMatrix4(m);
+  group.userData = { basePos: group.position.clone(), baseScale: group.scale.clone(), isGhost };
+  return group;
+}
+
+// --- App State ---
+let CATALOG = null;
+let DATA = null;
+let currentKitId = null;
+let currentModel = null;
+let currentStep = 1;
+let mode = "guide"; // "guide" | "build"
+let animStyle = "drop"; // "drop" | "fly" | "pop" | "spiral"
+let isPlaying = false;
+let playSpeed = 1;
+let playTimer = null;
+let exploded = false;
+let stars = 0;
+let ghostMeshes = [];
+const placedMeshes = []; // array of arrays per step
+const animations = []; // active brick animations
+
+// --- UI Refs ---
+const $ = (id) => document.getElementById(id);
+
+function loadModel(model) {
+  stopPlay();
+  currentModel = model;
+  currentStep = 1;
+  exploded = false;
+  $("btn-explode").classList.remove("active");
+  $("celebrate-banner").classList.add("hidden");
+
+  // Clear previous scene meshes
+  while (modelGroup.children.length) modelGroup.remove(modelGroup.children[0]);
+  placedMeshes.length = 0;
+  ghostMeshes = [];
+  animations.length = 0;
+
+  // Build all step meshes (hidden until shown)
+  model.steps.forEach((stepObj) => {
+    const meshes = stepObj.parts.map((p) => {
+      const m = createBrickMesh(p, DATA.colors, false);
+      m.visible = false;
+      modelGroup.add(m);
+      return m;
+    });
+    placedMeshes.push(meshes);
+  });
+
+  // Center the model on the floor
+  const fullBox = new THREE.Box3();
+  placedMeshes.flat().forEach((m) => {
+    m.visible = true;
+    fullBox.expandByObject(m);
+    m.visible = false;
+  });
+  const center = fullBox.getCenter(new THREE.Vector3());
+  const minY = fullBox.min.y;
+  modelGroup.position.set(-center.x, -minY + 1, -center.z);
+
+  // Update UI
+  $("model-emoji").textContent = model.emoji;
+  $("model-name").textContent = model.name;
+  $("step-slider").max = model.totalSteps;
+  $("step-total").textContent = model.totalSteps;
+  $("parts-title").textContent = `${model.emoji} ${model.name} Parts`;
+
+  // Section jump pills
+  const secWrap = $("section-pills");
+  secWrap.innerHTML = "";
+  model.sections.forEach((sec) => {
+    const btn = document.createElement("button");
+    btn.className = "section-jump";
+    btn.textContent = sec.name;
+    btn.onclick = () => goToStep(sec.startStep);
+    secWrap.appendChild(btn);
+  });
+
+  // Parts drawer list
+  const partsList = $("parts-list");
+  partsList.innerHTML = "";
+  model.inventory.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "part-row";
+    const colorHex = findColorHexByName(item.colour);
+    row.innerHTML = `
+      <span class="swatch" style="background:${colorHex}"></span>
+      <span>${item.name}</span>
+      <span class="qty">×${item.qty}</span>
+    `;
+    partsList.appendChild(row);
+  });
+
+  // Mark active in gallery
+  document.querySelectorAll(".model-card").forEach((c) => {
+    c.classList.toggle("active", c.dataset.id === model.id);
+  });
+
+  resetCamera();
+  goToStep(mode === "build" ? 0 : 1, false);
+}
+
+function findColorHexByName(name) {
+  const lower = (name || "").toLowerCase();
+  for (const c of Object.values(DATA.colors)) {
+    if (c.name.toLowerCase() === lower) return c.hex;
+  }
+  return "#94a3b8";
+}
+
+function clearGhosts() {
+  ghostMeshes.forEach((g) => modelGroup.remove(g));
+  ghostMeshes = [];
+}
+
+function animateDropIn(mesh) {
+  mesh.userData.animStart = performance.now();
+  mesh.userData.animStyle = animStyle;
+  mesh.userData.baseRot = mesh.userData.baseRot || mesh.rotation.clone();
+  animations.push(mesh);
+}
+
+function goToStep(stepNum, withSound = true) {
+  if (!currentModel) return;
+  const maxStep = currentModel.totalSteps;
+  const target = Math.max(0, Math.min(maxStep, stepNum));
+  const prev = currentStep;
+  currentStep = target;
+
+  clearGhosts();
+
+  placedMeshes.forEach((stepMeshes, idx) => {
+    const s = idx + 1;
+    stepMeshes.forEach((m) => {
+      const shouldShow = s <= currentStep;
+      if (shouldShow && !m.visible && s > prev) {
+        m.visible = true;
+        animateDropIn(m);
+      } else {
+        m.visible = shouldShow;
+        if (shouldShow && !exploded) {
+          m.position.copy(m.userData.basePos);
+          m.scale.copy(m.userData.baseScale);
+        }
+      }
+    });
+  });
+
+  if (exploded) applyExplode();
+
+  // Update readout
+  const displayStep = Math.max(1, currentStep);
+  const stepObj = currentModel.steps[Math.min(displayStep - 1, maxStep - 1)];
+  $("step-current").textContent = currentStep;
+  $("step-slider").value = Math.max(1, currentStep);
+  $("progress-fill").style.width = `${(currentStep / maxStep) * 100}%`;
+  $("section-chip").textContent = stepObj ? stepObj.section : "Done";
+  $("part-counter").textContent = `Step ${currentStep} / ${maxStep}`;
+
+  document.querySelectorAll(".section-jump").forEach((b) => {
+    b.classList.toggle("active", stepObj && b.textContent === stepObj.section);
+  });
+
+  if (withSound && currentStep > prev) playSnapSound();
+
+  // Virtual build tray & ghost preview
+  if (mode === "build") {
+    setupBuildTray();
+  } else {
+    $("build-tray").classList.add("hidden");
+  }
+
+  // Celebration when finished
+  if (currentStep === maxStep && maxStep > 0 && prev < maxStep) {
+    stars += 3;
+    $("star-count").querySelector("span").textContent = stars;
+    playFanfare();
+    launchConfetti(70);
+    $("celebrate-model").textContent = currentModel.name;
+    $("celebrate-banner").classList.remove("hidden");
+    stopPlay();
+  }
+}
+
+function setupBuildTray() {
+  const tray = $("build-tray");
+  const trayItems = $("tray-items");
+  if (!currentModel || currentStep >= currentModel.totalSteps) {
+    tray.classList.add("hidden");
+    return;
+  }
+  tray.classList.remove("hidden");
+  trayItems.innerHTML = "";
+
+  const nextStepObj = currentModel.steps[currentStep];
+  const targetPart = nextStepObj.parts[0];
+  const targetSpec = PART_SPECS[targetPart.part] || { name: targetPart.part };
+  const targetColor = DATA.colors[String(targetPart.color)] || { name: "Brick", hex: "#94a3b8" };
+
+  // Add pulsing ghost meshes for the next step
+  nextStepObj.parts.forEach((p) => {
+    const g = createBrickMesh(p, DATA.colors, true);
+    modelGroup.add(g);
+    ghostMeshes.push(g);
+  });
+
+  // Build 3 choices: 1 right + 2 fun distractors
+  const choices = [
+    { correct: true, label: `${targetColor.name} ${targetSpec.name}`, hex: targetColor.hex },
+  ];
+  const allPartKeys = Object.keys(PART_SPECS);
+  const allColorKeys = Object.keys(DATA.colors);
+  while (choices.length < 3) {
+    const rk = allPartKeys[Math.floor(Math.random() * allPartKeys.length)];
+    const rc = allColorKeys[Math.floor(Math.random() * allColorKeys.length)];
+    if (rk === targetPart.part && rc === String(targetPart.color)) continue;
+    const col = DATA.colors[rc];
+    choices.push({ correct: false, label: `${col.name} ${PART_SPECS[rk].name}`, hex: col.hex });
+  }
+  choices.sort(() => Math.random() - 0.5);
+
+  $("tray-message").textContent = `Step ${currentStep + 1}: Pick the ${targetColor.name} ${targetSpec.name}!`;
+
+  choices.forEach((ch) => {
+    const btn = document.createElement("button");
+    btn.className = "tray-card";
+    if (ch.correct) btn.dataset.correct = "1";
+    btn.innerHTML = `<span class="tray-swatch" style="background:${ch.hex}"></span><span>${ch.label}</span>`;
+    btn.onclick = () => {
+      if (ch.correct) {
+        stars += 1;
+        $("star-count").querySelector("span").textContent = stars;
+        launchConfetti(14);
+        goToStep(currentStep + 1, true);
+      } else {
+        playBoingSound();
+        btn.style.borderColor = "#ff4d5a";
+        $("tray-message").textContent = "Oops! Try another brick! 😊";
+      }
+    };
+    trayItems.appendChild(btn);
+  });
+}
+
+function applyExplode() {
+  placedMeshes.flat().forEach((m) => {
+    if (!m.visible) return;
+    if (exploded) {
+      m.position.copy(m.userData.basePos).multiplyScalar(1.45);
+    } else {
+      m.position.copy(m.userData.basePos);
+    }
+  });
+}
+
+function startPlay() {
+  if (!currentModel) return;
+  if (currentStep >= currentModel.totalSteps) goToStep(1, false);
+  isPlaying = true;
+  $("btn-play").textContent = "⏸ Pause";
+  $("btn-play").classList.add("playing");
+  const tick = () => {
+    if (!isPlaying) return;
+    if (currentStep < currentModel.totalSteps) {
+      goToStep(currentStep + 1, true);
+      playTimer = setTimeout(tick, Math.round(750 / playSpeed));
+    } else {
+      stopPlay();
+    }
+  };
+  playTimer = setTimeout(tick, 300);
+}
+
+function stopPlay() {
+  isPlaying = false;
+  clearTimeout(playTimer);
+  $("btn-play").textContent = "▶ Play";
+  $("btn-play").classList.remove("playing");
+}
+
+function resetCamera() {
+  camera.position.set(290, 210, 320);
+  controls.target.set(0, 60, 0);
+  controls.update();
+}
+
+function setMode(newMode) {
+  mode = newMode;
+  $("mode-guide").classList.toggle("active", mode === "guide");
+  $("mode-build").classList.toggle("active", mode === "build");
+  stopPlay();
+  if (mode === "build") {
+    goToStep(Math.min(currentStep, currentModel ? currentModel.totalSteps - 1 : 0), false);
+  } else {
+    clearGhosts();
+    $("build-tray").classList.add("hidden");
+    goToStep(Math.max(1, currentStep), false);
+  }
+}
+
+// --- Animation Loop ---
+function easeOutBack(t) {
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+}
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  controls.update();
+
+  // Pluggable brick animations
+  for (let i = animations.length - 1; i >= 0; i--) {
+    const m = animations[i];
+    const style = m.userData.animStyle || "drop";
+    const t = Math.min(1, (now - m.userData.animStart) / 420);
+    const e = easeOutBack(t);
+    const bp = m.userData.basePos;
+    const br = m.userData.baseRot;
+
+    if (style === "fly") {
+      m.position.set(bp.x + (1 - e) * 160, bp.y + (1 - e) * 80, bp.z);
+      m.scale.set(1, 1, 1);
+      m.rotation.set(br.x, br.y + (1 - e) * 0.6, br.z);
+    } else if (style === "pop") {
+      m.position.copy(bp);
+      const s = Math.max(0.01, e);
+      m.scale.set(s, s, s);
+      m.rotation.copy(br);
+    } else if (style === "spiral") {
+      m.position.set(bp.x, bp.y + (1 - e) * 120, bp.z);
+      m.scale.set(1, 1, 1);
+      m.rotation.set(br.x, br.y + (1 - t) * Math.PI * 2, br.z);
+    } else {
+      m.position.set(bp.x, bp.y + (1 - e) * 110, bp.z);
+      const s = 1 + (1 - t) * 0.12;
+      m.scale.set(s, 1 / s, s);
+      m.rotation.copy(br);
+    }
+
+    if (t >= 1) {
+      m.position.copy(bp);
+      m.scale.copy(m.userData.baseScale);
+      if (br) m.rotation.copy(br);
+      animations.splice(i, 1);
+    }
+  }
+
+  // Pulse ghost meshes in Virtual Build mode
+  if (ghostMeshes.length) {
+    const pulse = 1 + Math.sin(now * 0.008) * 0.04;
+    ghostMeshes.forEach((g) => {
+      g.scale.set(pulse, pulse, pulse);
+    });
+  }
+
+  renderer.render(scene, camera);
+}
+
+// --- Wire Up Events ---
+function wireEvents() {
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  $("btn-first").onclick = () => { stopPlay(); goToStep(1, false); };
+  $("btn-prev").onclick = () => { stopPlay(); goToStep(currentStep - 1, false); };
+  $("btn-next").onclick = () => { stopPlay(); goToStep(currentStep + 1, true); };
+  $("btn-last").onclick = () => { stopPlay(); goToStep(currentModel.totalSteps, true); };
+  $("btn-play").onclick = () => (isPlaying ? stopPlay() : startPlay());
+
+  $("step-slider").oninput = (e) => {
+    stopPlay();
+    goToStep(parseInt(e.target.value, 10), false);
+  };
+
+  document.querySelectorAll(".anim-btn").forEach((btn) => {
+    btn.onclick = () => {
+      animStyle = btn.dataset.anim;
+      document.querySelectorAll(".anim-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+    };
+  });
+
+  document.querySelectorAll(".speed-btn").forEach((btn) => {
+    btn.onclick = () => {
+      playSpeed = parseFloat(btn.dataset.speed);
+      document.querySelectorAll(".speed-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+    };
+  });
+
+  $("mode-guide").onclick = () => setMode("guide");
+  $("mode-build").onclick = () => setMode("build");
+  $("mode-2d").onclick = () => openManual2D();
+  $("btn-close-manual").onclick = () => $("manual-overlay").classList.add("hidden");
+  $("btn-print-manual").onclick = () => window.print();
+
+  $("btn-hint").onclick = () => {
+    const right = document.querySelector('.tray-card[data-correct="1"]');
+    if (right) right.classList.add("hint");
+  };
+
+  $("btn-sound").onclick = () => {
+    soundEnabled = !soundEnabled;
+    $("btn-sound").textContent = soundEnabled ? "🔊" : "🔇";
+  };
+
+  // Light / Dark theme toggle (synced with 3D scene!)
+  const applyTheme = (t) => {
+    document.documentElement.dataset.theme = t;
+    $("btn-theme").textContent = t === "dark" ? "☀️" : "🌙";
+    const isDark = t === "dark";
+    scene.background.setHex(isDark ? 0x0f172a : 0xd8f3ff);
+    scene.fog.color.setHex(isDark ? 0x0f172a : 0xd8f3ff);
+    floorMat.color.setHex(isDark ? 0x1e293b : 0xf4f9ff);
+    grid.material.color.setHex(isDark ? 0x334155 : 0xdbeafe);
+    localStorage.setItem("kitomation-theme", t);
+  };
+  applyTheme(localStorage.getItem("kitomation-theme") || "light");
+  $("btn-theme").onclick = () => {
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  };
+
+  $("btn-reset-cam").onclick = resetCamera;
+  $("btn-autorotate").onclick = () => {
+    controls.autoRotate = !controls.autoRotate;
+    $("btn-autorotate").classList.toggle("active", controls.autoRotate);
+  };
+  $("btn-explode").onclick = () => {
+    exploded = !exploded;
+    $("btn-explode").classList.toggle("active", exploded);
+    applyExplode();
+  };
+
+  $("btn-gallery").onclick = () => $("gallery-overlay").classList.remove("hidden");
+  $("btn-home").onclick = () => $("gallery-overlay").classList.remove("hidden");
+  $("btn-close-gallery").onclick = () => $("gallery-overlay").classList.add("hidden");
+
+  $("btn-parts").onclick = () => $("parts-drawer").classList.toggle("hidden");
+  $("btn-close-parts").onclick = () => $("parts-drawer").classList.add("hidden");
+
+  const closeCelebrate = () => $("celebrate-banner").classList.add("hidden");
+  $("btn-close-celebrate").onclick = closeCelebrate;
+  $("btn-view-model").onclick = () => {
+    closeCelebrate();
+    controls.autoRotate = true;
+    $("btn-autorotate").classList.add("active");
+  };
+  $("celebrate-banner").addEventListener("click", (e) => {
+    if (e.target.id === "celebrate-banner") closeCelebrate();
+  });
+
+  $("btn-replay").onclick = () => {
+    closeCelebrate();
+    goToStep(mode === "build" ? 0 : 1, false);
+  };
+  $("btn-next-model").onclick = () => {
+    $("celebrate-banner").classList.add("hidden");
+    const idx = DATA.models.findIndex((m) => m.id === currentModel.id);
+    const next = DATA.models[(idx + 1) % DATA.models.length];
+    loadModel(next);
+  };
+
+  // Click ghost in 3D canvas to snap
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  renderer.domElement.addEventListener("pointerdown", (e) => {
+    if (mode !== "build" || !ghostMeshes.length) return;
+    pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(ghostMeshes, true);
+    if (hits.length > 0) {
+      stars += 1;
+      $("star-count").querySelector("span").textContent = stars;
+      launchConfetti(14);
+      goToStep(currentStep + 1, true);
+    }
+  });
+}
+
+// --- 2D Classic Isometric Manual Renderer ---
+function isoProject(x, y, z, scale, cx, cy) {
+  return [
+    cx + (x - z) * 0.866 * scale,
+    cy + (x + z) * 0.45 * scale - y * scale,
+  ];
+}
+
+function drawIsoBox(ctx, part, colors, isNew, scale, cx, cy) {
+  const spec = PART_SPECS[part.part] || { w: 1, d: 2, h: 1 };
+  const r = part.rot;
+  const hw = (spec.w * STUD) / 2;
+  const hd = (spec.d * STUD) / 2;
+  const hh = spec.h * PLATE;
+  const [px, py, pz] = part.pos;
+
+  // Transform local corner (lx, ly, lz) from LDraw (Y-down) to world (Y-up)
+  const pt = (lx, ly, lz) => {
+    const wx = px + r[0] * lx + r[1] * ly + r[2] * lz;
+    const wy = -(py + r[3] * lx + r[4] * ly + r[5] * lz);
+    const wz = pz + r[6] * lx + r[7] * ly + r[8] * lz;
+    return isoProject(wx, wy, wz, scale, cx, cy);
+  };
+
+  const info = colors[String(part.color)] || { hex: "#94a3b8" };
+  const base = new THREE.Color(info.hex);
+  const topHex = `#${base.clone().offsetHSL(0, 0, 0.08).getHexString()}`;
+  const leftHex = `#${base.clone().offsetHSL(0, 0, -0.06).getHexString()}`;
+  const rightHex = `#${base.clone().offsetHSL(0, 0, -0.16).getHexString()}`;
+
+  const t0 = pt(-hw, 0, -hd), t1 = pt(hw, 0, -hd), t2 = pt(hw, 0, hd), t3 = pt(-hw, 0, hd);
+  const b0 = pt(-hw, hh, -hd), b1 = pt(hw, hh, -hd), b2 = pt(hw, hh, hd), b3 = pt(-hw, hh, hd);
+
+  ctx.lineJoin = "round";
+  ctx.lineWidth = isNew ? 2 : 1;
+  ctx.strokeStyle = isNew ? "#f97316" : "#0f172a";
+
+  const face = (pts, fill) => {
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.stroke();
+  };
+
+  face([t3, t2, b2, b3], leftHex);
+  face([t2, t1, b1, b2], rightHex);
+  face([t0, t1, t2, t3], topHex);
+}
+
+function openManual2D() {
+  if (!currentModel) return;
+  stopPlay();
+  $("manual-title").textContent = `📄 ${currentModel.emoji} ${currentModel.name} — 2D Manual`;
+  const gridEl = $("manual-grid");
+  gridEl.innerHTML = "";
+  $("manual-overlay").classList.remove("hidden");
+
+  // Compute model center for consistent framing across every step card
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  currentModel.steps.forEach((s) => s.parts.forEach((p) => {
+    minX = Math.min(minX, p.pos[0]); maxX = Math.max(maxX, p.pos[0]);
+    minY = Math.min(minY, -p.pos[1]); maxY = Math.max(maxY, -p.pos[1]);
+    minZ = Math.min(minZ, p.pos[2]); maxZ = Math.max(maxZ, p.pos[2]);
+  }));
+  const midX = (minX + maxX) / 2;
+  const midY = (minY + maxY) / 2;
+  const midZ = (minZ + maxZ) / 2;
+  const span = Math.max(maxX - minX, maxZ - minZ, 120) + 100;
+  const scale = 190 / span;
+
+  currentModel.steps.forEach((stepObj, idx) => {
+    const p0 = stepObj.parts[0];
+    const spec = PART_SPECS[p0.part] || { name: p0.part };
+    const col = DATA.colors[String(p0.color)] || { name: "Brick", hex: "#94a3b8" };
+
+    const card = document.createElement("div");
+    card.className = "manual-card";
+    card.innerHTML = `
+      <div class="manual-card-head">
+        <span class="manual-step-num">${stepObj.step}</span>
+        <span class="manual-part-badge"><i style="background:${col.hex}"></i>${spec.name}</span>
+      </div>
+      <canvas width="260" height="150"></canvas>
+    `;
+    card.onclick = () => {
+      $("manual-overlay").classList.add("hidden");
+      goToStep(stepObj.step, true);
+    };
+    gridEl.appendChild(card);
+
+    const ctx = card.querySelector("canvas").getContext("2d");
+    const cx = 130 - (midX - midZ) * 0.866 * scale;
+    const cy = 86 - (midX + midZ) * 0.45 * scale + midY * scale;
+
+    // Collect parts up to this step, sort back-to-front by (x + z - y)
+    const items = [];
+    for (let s = 0; s <= idx; s++) {
+      currentModel.steps[s].parts.forEach((p) => items.push({ p, isNew: s === idx }));
+    }
+    items.sort((a, b) => (a.p.pos[0] + a.p.pos[2] - a.p.pos[1]) - (b.p.pos[0] + b.p.pos[2] - b.p.pos[1]));
+    items.forEach(({ p, isNew }) => drawIsoBox(ctx, p, DATA.colors, isNew, scale, cx, cy));
+  });
+}
+
+// --- Kit Loader & Bootstrap ---
+async function loadKit(kitMeta) {
+  const res = await fetch(kitMeta.dataUrl);
+  DATA = await res.json();
+  currentKitId = kitMeta.id;
+  $("gallery-kit-desc").textContent = `${kitMeta.emoji} ${kitMeta.name} — ${kitMeta.description || `${kitMeta.modelCount} models`}`;
+  document.querySelectorAll(".kit-tab").forEach((t) => {
+    t.classList.toggle("active", t.dataset.id === kitMeta.id);
+  });
+
+  const gridEl = $("gallery-grid");
+  gridEl.innerHTML = "";
+  DATA.models.forEach((m) => {
+    const card = document.createElement("div");
+    card.className = "model-card";
+    card.dataset.id = m.id;
+    card.innerHTML = `
+      <div class="emoji">${m.emoji}</div>
+      <div class="title">${m.name}</div>
+      <div class="stats">${m.totalSteps} steps · ${m.totalParts} bricks</div>
+    `;
+    card.onclick = () => {
+      $("gallery-overlay").classList.add("hidden");
+      loadModel(m);
+    };
+    gridEl.appendChild(card);
+  });
+
+  loadModel(DATA.models[0]);
+}
+
+async function init() {
+  const res = await fetch("kits.json");
+  CATALOG = await res.json();
+
+  const tabsEl = $("kit-tabs");
+  tabsEl.innerHTML = "";
+  CATALOG.kits.forEach((k) => {
+    const tab = document.createElement("button");
+    tab.className = "kit-tab";
+    tab.dataset.id = k.id;
+    tab.textContent = `${k.emoji} ${k.name} (${k.modelCount})`;
+    tab.onclick = () => loadKit(k);
+    tabsEl.appendChild(tab);
+  });
+
+  wireEvents();
+  const requestedKit = new URLSearchParams(window.location.search).get("kit");
+  const initialKit = CATALOG.kits.find((k) => k.id === requestedKit) || CATALOG.kits[0];
+  await loadKit(initialKit);
+  animate(performance.now());
+}
+
+init().catch((err) => {
+  console.error("Failed to load Kitomation catalog:", err);
+  alert("Could not load kits.json. Run python3 scripts/build_data.py and refresh!");
+});

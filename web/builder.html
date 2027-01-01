@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kitomation — 18 Fun 3D Brick Builds!</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="confetti-layer"></div>
+
+  <!-- Top Playful Header -->
+  <header class="topbar">
+    <a class="brand" href="index.html" id="btn-home" title="Back to Home" style="text-decoration:none;color:inherit;">
+      <img src="assets/logo.svg" alt="Kitomation" width="38" height="38" style="border-radius:10px;" />
+      <div>
+        <h1>KITOMATION</h1>
+        <p class="subtitle">3D Brick Builder · Blood Edition</p>
+      </div>
+    </a>
+
+    <div class="topbar-center">
+      <div class="mode-switch" role="tablist" aria-label="Build mode">
+        <button id="mode-guide" class="mode-btn active" role="tab" aria-selected="true">
+          📖 Step Guide
+        </button>
+        <button id="mode-build" class="mode-btn" role="tab" aria-selected="false">
+          🛠️ Virtual Build
+        </button>
+        <button id="mode-2d" class="mode-btn" role="tab" aria-selected="false">
+          📄 2D Manual
+        </button>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="star-pill" id="star-count" title="Stars earned!">⭐ <span>0</span></div>
+      <button id="btn-parts" class="icon-btn" title="Parts list">📦 Parts</button>
+      <button id="btn-theme" class="icon-btn" title="Toggle Light / Dark mode">🌙</button>
+      <button id="btn-sound" class="icon-btn" title="Toggle sound">🔊</button>
+      <button id="btn-gallery" class="primary-pill">🏠 All 18 Models</button>
+    </div>
+  </header>
+
+  <!-- Gallery Overlay -->
+  <section id="gallery-overlay" class="overlay hidden" aria-label="Choose a model">
+    <div class="gallery-modal">
+      <div class="gallery-header">
+        <div>
+          <h2>Pick a Cool Model to Build! 🚀</h2>
+          <p id="gallery-kit-desc" style="font-size:0.86rem;font-weight:700;color:#64748b;margin-top:2px;"></p>
+        </div>
+        <button id="btn-close-gallery" class="close-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="kit-tabs" class="kit-tabs" role="tablist" aria-label="Model kits"></div>
+      <div id="gallery-grid" class="gallery-grid"></div>
+    </div>
+  </section>
+
+  <!-- 2D Classic Instruction Manual Overlay -->
+  <section id="manual-overlay" class="overlay hidden" aria-label="2D Instruction Manual">
+    <div class="gallery-modal manual-modal">
+      <div class="gallery-header">
+        <div>
+          <h2 id="manual-title">📄 2D Instruction Manual</h2>
+          <p style="font-size:0.84rem;font-weight:700;color:var(--muted);">Classic flat isometric steps — click any step to jump there in 3D!</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="btn-print-manual" class="accent-pill">🖨️ Print</button>
+          <button id="btn-close-manual" class="close-btn" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div id="manual-grid" class="manual-grid"></div>
+    </div>
+  </section>
+
+  <!-- Parts Drawer -->
+  <aside id="parts-drawer" class="drawer hidden" aria-label="Model parts checklist">
+    <div class="drawer-header">
+      <h3 id="parts-title">Parts List</h3>
+      <button id="btn-close-parts" class="close-btn" aria-label="Close">✕</button>
+    </div>
+    <div id="parts-list" class="parts-list"></div>
+  </aside>
+
+  <!-- Main 3D Stage -->
+  <main class="stage-wrap">
+    <div id="canvas-container"></div>
+
+    <!-- Floating Model Badge -->
+    <div class="hud-top-left">
+      <div class="model-badge">
+        <span id="model-emoji" class="model-emoji">🏎️</span>
+        <div>
+          <div id="model-name" class="model-name">Muscle Car</div>
+          <div class="model-meta">
+            <span id="section-chip" class="section-chip">Chassis</span>
+            <span id="part-counter">Step 1 / 1</span>
+          </div>
+        </div>
+      </div>
+      <div id="section-pills" class="section-pills"></div>
+    </div>
+
+    <!-- Floating Camera Controls -->
+    <div class="hud-top-right">
+      <button id="btn-reset-cam" class="round-btn" title="Reset Camera">🎯</button>
+      <button id="btn-autorotate" class="round-btn" title="Auto Spin">🔄</button>
+      <button id="btn-explode" class="round-btn" title="Pop Apart View">💥</button>
+    </div>
+
+    <!-- Virtual Build Tray (visible in Virtual Build mode) -->
+    <div id="build-tray" class="build-tray hidden">
+      <div class="tray-prompt">
+        <span id="tray-message">Tap the matching brick to snap it on!</span>
+        <button id="btn-hint" class="hint-btn">💡 Hint</button>
+      </div>
+      <div id="tray-items" class="tray-items"></div>
+    </div>
+
+    <!-- Completion Celebration Banner -->
+    <div id="celebrate-banner" class="celebrate hidden">
+      <div class="celebrate-card">
+        <button id="btn-close-celebrate" class="close-btn" aria-label="Close" style="position:absolute;top:12px;right:12px;">✕</button>
+        <div class="celebrate-emoji">🎉🏆🎉</div>
+        <h2 id="celebrate-title">Awesome Build!</h2>
+        <p>You finished the <strong id="celebrate-model">model</strong>!</p>
+        <div class="celebrate-actions">
+          <button id="btn-view-model" class="accent-pill">👀 View Model</button>
+          <button id="btn-replay" class="primary-pill">🔁 Build Again</button>
+          <button id="btn-next-model" class="primary-pill" style="background:#0099ff;box-shadow:0 3px 0 #0277bd;">🚀 Next Model</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Step Controls Bar -->
+    <footer class="control-bar">
+      <div class="progress-wrap">
+        <input id="step-slider" type="range" min="1" max="1" value="1" aria-label="Step slider" />
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div class="controls-row">
+        <div class="step-nav">
+          <button id="btn-first" class="ctrl-btn" title="First step">⏮</button>
+          <button id="btn-prev" class="ctrl-btn" title="Previous step">◀</button>
+          <button id="btn-play" class="play-btn" title="Play / Pause">▶ Play</button>
+          <button id="btn-next" class="ctrl-btn" title="Next step">▶</button>
+          <button id="btn-last" class="ctrl-btn" title="Show finished model">⏭</button>
+        </div>
+
+        <div class="speed-wrap">
+          <span>Anim</span>
+          <button class="anim-btn active" data-anim="drop" title="Bouncy Drop">⬇️</button>
+          <button class="anim-btn" data-anim="fly" title="Rocket Fly-In">🚀</button>
+          <button class="anim-btn" data-anim="pop" title="Bubble Pop">🫧</button>
+          <button class="anim-btn" data-anim="spiral" title="Twirl & Snap">🌀</button>
+        </div>
+
+        <div class="speed-wrap">
+          <span>Speed</span>
+          <button class="speed-btn" data-speed="0.6">🐢</button>
+          <button class="speed-btn active" data-speed="1">🚶</button>
+          <button class="speed-btn" data-speed="2">🐆</button>
+        </div>
+
+        <div class="step-readout">
+          <span id="step-current">1</span> / <span id="step-total">1</span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

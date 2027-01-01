@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Kitomation logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0099ff"/>
+      <stop offset="100%" stop-color="#0066cc"/>
+    </linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <!-- Rounded badge background -->
+  <rect x="6" y="6" width="108" height="108" rx="28" fill="url(#bg)"/>
+  <rect x="10" y="10" width="100" height="100" rx="24" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="3"/>
+
+  <!-- Playful motion swoosh behind bricks -->
+  <path d="M20 82 Q60 104 102 68" fill="none" stroke="#ffca28" stroke-width="6" stroke-linecap="round" opacity="0.95"/>
+
+  <!-- Brick group -->
+  <g filter="url(#sh)">
+    <!-- Bottom blue/white wide brick -->
+    <rect x="24" y="60" width="72" height="24" rx="6" fill="#ff4d5a"/>
+    <rect x="24" y="76" width="72" height="8" rx="4" fill="#d9323f"/>
+    <rect x="33" y="54" width="14" height="7" rx="3" fill="#ff737d"/>
+    <rect x="53" y="54" width="14" height="7" rx="3" fill="#ff737d"/>
+    <rect x="73" y="54" width="14" height="7" rx="3" fill="#ff737d"/>
+
+    <!-- Top snapping yellow brick (tilted slightly for motion feel!) -->
+    <g transform="translate(60,42) rotate(-8)">
+      <rect x="-26" y="-12" width="52" height="22" rx="6" fill="#ffca28"/>
+      <rect x="-26" y="3" width="52" height="7" rx="3.5" fill="#e0a800"/>
+      <rect x="-17" y="-18" width="13" height="7" rx="3" fill="#ffe066"/>
+      <rect x="4" y="-18" width="13" height="7" rx="3" fill="#ffe066"/>
+    </g>
+  </g>
+
+  <!-- Sparkles -->
+  <circle cx="94" cy="28" r="4.5" fill="#ffffff"/>
+  <circle cx="26" cy="30" r="3" fill="#ffe066"/>
+</svg>

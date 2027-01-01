@@ -1,0 +1,8 @@
+[package]
+name = "kitomation"
+version = "0.1.0"
+edition = "2026"
+description = "Fun, kid-friendly 3D LEGO step-by-step builder for Architect 3128 (18 models)"
+
+[dependencies]
+# Blood pre-alpha stdlib provides HTTP/IO/JSON effects

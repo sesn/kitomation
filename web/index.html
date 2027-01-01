@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kitomation — Open-Source 3D Brick Builder for Kids</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="home.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.svg" alt="Kitomation" width="40" height="40" style="border-radius:10px;" />
+      <span class="brand-name">KITOMATION</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#kits">Kits</a>
+      <a href="#features">Features</a>
+      <a href="#contribute">Contribute</a>
+      <a href="#support">☕ Donate</a>
+      <button id="btn-theme" class="btn-secondary" style="padding:7px 12px;font-size:0.95rem;" title="Toggle Light / Dark mode">🌙</button>
+      <a class="btn-cta" href="builder.html">▶ Launch Builder</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="badge">🌟 Open Source · MIT License · Blood Edition</span>
+        <h1>Build, Animate &amp; Play with Bricks in <span class="highlight">3D!</span></h1>
+        <p class="lead">
+          A fun, kid-friendly web app for running step-by-step LDraw brick models,
+          snapping pieces together virtually, and exploring community-contributed kits.
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="builder.html?kit=architect-3128">🚀 Start Building</a>
+          <a class="btn-secondary" href="#contribute">🤝 Add a Kit</a>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="brick brick-red"><i></i><i></i></div>
+        <div class="brick brick-yellow"><i></i><i></i><i></i></div>
+        <div class="brick brick-blue"><i></i><i></i></div>
+        <div class="brick brick-green"><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <!-- Live Kits Catalog -->
+    <section id="kits" class="section">
+      <div class="section-head">
+        <h2>🧱 Browse Brick Kits</h2>
+        <p>Every model number unlocks its own set of step-by-step 3D builds. Loaded live from <code>web/kits.json</code>.</p>
+      </div>
+      <div id="kits-grid" class="kits-grid"></div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="section alt">
+      <div class="section-head">
+        <h2>✨ Built for Curious Kids &amp; Builders</h2>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="f-icon">📖</div>
+          <h3>Step-by-Step 3D Guide</h3>
+          <p>Orbit, zoom, jump to any section, or hit Play with adjustable speed.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon">🛠️</div>
+          <h3>Virtual Build Mode</h3>
+          <p>Pick the matching brick from the tray or tap the glowing ghost to snap it in.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon">🌀</div>
+          <h3>Fun Animations</h3>
+          <p>Switch between Bouncy Drop, Rocket Fly-In, Bubble Pop, and Twirl &amp; Snap.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon">📦</div>
+          <h3>Live Parts Checklist</h3>
+          <p>Every model includes exact brick names, colors, and counts from CSV inventory.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon">🎉</div>
+          <h3>Stars &amp; Confetti</h3>
+          <p>Playful click sounds, stars for every build, and a spinning showcase view at the end.</p>
+        </article>
+        <article class="feature-card">
+          <div class="f-icon">⚡</div>
+          <h3>Open &amp; Extensible</h3>
+          <p>Drop a new LDraw folder into <code>data/kits/</code> and run one script to publish it.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Open Source / Contribute -->
+    <section id="contribute" class="section">
+      <div class="section-head">
+        <h2>🤝 Add Your Own Model Number</h2>
+        <p>Kitomation is built to be community-driven. Adding a new kit takes 3 tiny steps:</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">1</span>
+          <h3>Add Kit Folder</h3>
+          <p>Create <code>data/kits/&lt;model-no&gt;/</code> with <code>kit.json</code>, <code>Models/*.ldr</code>, and <code>Parts by model.csv</code>.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">2</span>
+          <h3>Build Catalog</h3>
+          <p>Run <code>python3 scripts/build_data.py</code> to generate the kit JSON and update <code>web/kits.json</code>.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">3</span>
+          <h3>Share a PR</h3>
+          <p>Your new kit automatically appears on this homepage and inside the 3D builder!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Support / Buy Me a Coffee -->
+    <section id="support" class="section alt">
+      <div class="support-card">
+        <div class="support-copy">
+          <span class="badge">💛 Free &amp; Open Source</span>
+          <h2>Support Kitomation</h2>
+          <p>
+            Kitomation is free for kids, parents, and builders everywhere. If it sparks joy
+            and helps you build, consider buying a coffee to keep more kits and animations coming!
+          </p>
+          <a class="btn-coffee" href="https://buymeacoffee.com/sesn" target="_blank" rel="noopener noreferrer">
+            ☕ Buy Me a Coffee
+          </a>
+        </div>
+        <a class="support-qr" href="https://buymeacoffee.com/sesn" target="_blank" rel="noopener noreferrer" title="Scan or click to visit buymeacoffee.com/sesn">
+          <img src="assets/bmc-qr.png" alt="Buy Me a Coffee QR code for sesn" />
+          <span>buymeacoffee.com/sesn</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      <strong>Kitomation</strong> · Open-Source 3D Brick Builder · <a href="https://buymeacoffee.com/sesn" target="_blank" rel="noopener noreferrer" style="color:#d97706;">☕ Support on Buy Me a Coffee</a>
+    </p>
+    <p class="small">
+      Models use the LDraw Parts Library (CC BY 4.0). Not affiliated with or endorsed by the LEGO Group.
+    </p>
+  </footer>
+
+  <script>
+    async function loadCatalog() {
+      const grid = document.getElementById("kits-grid");
+      try {
+        const res = await fetch("kits.json");
+        const { kits } = await res.json();
+        kits.forEach((k) => {
+          const card = document.createElement("a");
+          card.className = "kit-card";
+          card.href = `builder.html?kit=${encodeURIComponent(k.id)}`;
+          card.style.setProperty("--accent", k.accentColor || "#0099ff");
+          card.innerHTML = `
+            <div class="kit-emoji">${k.emoji || "🧱"}</div>
+            <div class="kit-num">Model #${k.modelNumber}</div>
+            <h3>${k.name}</h3>
+            <p>${k.description || ""}</p>
+            <div class="kit-meta">
+              <span>${k.modelCount} builds</span>
+              <span class="kit-go">Open 3D →</span>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      } catch (e) {
+        console.error(e);
+      }
+
+      const addCard = document.createElement("a");
+      addCard.className = "kit-card kit-add";
+      addCard.href = "#contribute";
+      addCard.innerHTML = `
+        <div class="kit-emoji">➕</div>
+        <div class="kit-num">Community</div>
+        <h3>Add a New Kit</h3>
+        <p>Contribute your own model number with LDraw (.ldr) files and parts list.</p>
+        <div class="kit-meta"><span>Open Source</span><span class="kit-go">How to →</span></div>
+      `;
+      grid.appendChild(addCard);
+    }
+    loadCatalog();
+
+    // Light / Dark theme toggle
+    const themeBtn = document.getElementById("btn-theme");
+    const applyTheme = (t) => {
+      document.documentElement.dataset.theme = t;
+      themeBtn.textContent = t === "dark" ? "☀️" : "🌙";
+      localStorage.setItem("kitomation-theme", t);
+    };
+    applyTheme(localStorage.getItem("kitomation-theme") || "light");
+    themeBtn.onclick = () => {
+      applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    };
+  </script>
+</body>
+</html>
