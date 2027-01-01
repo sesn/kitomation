@@ -182,6 +182,41 @@
     </div>
 
     <section id="status-list" class="status-list"></section>
+
+    <!-- Request a Missing Model Form (opens pre-filled GitHub Issue) -->
+    <section id="request" class="section" style="padding-top:10px;">
+      <div class="support-card" style="flex-direction:column;align-items:stretch;border-color:rgba(0,153,255,0.4);">
+        <div>
+          <span class="badge">🙋 Missing a Model?</span>
+          <h2 style="font-family:'Fredoka',sans-serif;font-size:1.75rem;margin-bottom:6px;">Request a Model</h2>
+          <p style="color:var(--muted);font-weight:700;">
+            Submit a request and it opens a pre-filled GitHub Issue so you and the community can track and build it!
+          </p>
+        </div>
+        <form id="request-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+          <input id="req-num" class="search-input" type="text" placeholder="Model number (e.g. 31120)" required />
+          <input id="req-name" class="search-input" type="text" placeholder="Model name (e.g. Medieval Castle)" required />
+          <select id="req-cat" class="search-input">
+            <option value="Vehicles">🏎️ Vehicles</option>
+            <option value="Architecture">🏗️ Architecture</option>
+            <option value="City">🏙️ City</option>
+            <option value="Mechs">🤖 Mechs</option>
+            <option value="Space">🚀 Space</option>
+            <option value="Animals">🐾 Animals</option>
+            <option value="Nature">🌿 Nature</option>
+            <option value="Boats & Sea">🚢 Boats &amp; Sea</option>
+            <option value="Planes">✈️ Planes</option>
+            <option value="Castles">🏰 Castles</option>
+            <option value="Art & Ideas">🎨 Art &amp; Ideas</option>
+          </select>
+          <input id="req-notes" class="search-input" type="text" placeholder="Notes or LDraw link (optional)" style="grid-column:1/-1;" />
+          <div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <button type="submit" class="btn-primary">🚀 Submit Request on GitHub</button>
+            <span id="req-msg" style="font-weight:700;color:var(--green);font-size:0.9rem;"></span>
+          </div>
+        </form>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -282,6 +317,22 @@
     applyTheme(localStorage.getItem("kitomation-theme") || "light");
     themeBtn.onclick = () => {
       applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    };
+
+    document.getElementById("request-form").onsubmit = (e) => {
+      e.preventDefault();
+      const num = document.getElementById("req-num").value.trim();
+      const name = document.getElementById("req-name").value.trim();
+      const cat = document.getElementById("req-cat").value;
+      const notes = document.getElementById("req-notes").value.trim();
+      const title = encodeURIComponent(`[Model Request] #${num} - ${name}`);
+      const body = encodeURIComponent(
+        `### Model Request\n\n- **Model Number:** ${num}\n- **Name:** ${name}\n- **Category:** ${cat}\n- **Notes / Reference:** ${notes || "None"}\n\nSubmitted from Kitomation Status Tracker.`
+      );
+      const url = `https://github.com/sesn/kitomation/issues/new?title=${title}&body=${body}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+      document.getElementById("req-msg").textContent = "✅ Opened pre-filled GitHub Issue!";
+      e.target.reset();
     };
 
     init();
