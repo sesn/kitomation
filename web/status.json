@@ -1,0 +1,58 @@
+{
+  "sets": [
+    {
+      "modelNumber": "3128",
+      "name": "Architect 3128",
+      "emoji": "🏗️",
+      "status": "done",
+      "builds": 18,
+      "kitId": "architect-3128",
+      "notes": "All 18 alternative builds live with 3D Step Guide, Virtual Build, and Printable Manual."
+    },
+    {
+      "modelNumber": "31074",
+      "name": "Rocket Rally Car (Ref Inventory)",
+      "emoji": "🚀",
+      "status": "planned",
+      "builds": 3,
+      "kitId": null,
+      "notes": "Reference inventory shared with Architect 3128."
+    },
+    {
+      "modelNumber": "31088",
+      "name": "Deep Sea Creatures",
+      "emoji": "🦈",
+      "status": "planned",
+      "builds": 3,
+      "kitId": null,
+      "notes": "Shark, squid, and angler fish builds."
+    },
+    {
+      "modelNumber": "31100",
+      "name": "Sports Car",
+      "emoji": "🏎️",
+      "status": "planned",
+      "builds": 3,
+      "kitId": null,
+      "notes": "Waiting for LDraw (.ldr) files and parts CSV."
+    },
+    {
+      "modelNumber": "31111",
+      "name": "Cyber Drone",
+      "emoji": "🤖",
+      "status": "planned",
+      "builds": 3,
+      "kitId": null,
+      "notes": "Drone, cyber mech, and scooter builds."
+    },
+    {
+      "modelNumber": "31124",
+      "name": "Super Robot",
+      "emoji": "🦾",
+      "status": "planned",
+      "builds": 3,
+      "kitId": null,
+      "notes": "Robot, dragon, and jet plane builds."
+    }
+  ]
+}
