@@ -1279,7 +1279,9 @@ async function loadKit(kitMeta) {
     gridEl.appendChild(card);
   });
 
-  loadModel(DATA.models[0]);
+  const requestedModel = new URLSearchParams(window.location.search).get("model");
+  const initialModel = DATA.models.find((m) => m.id === requestedModel) || DATA.models[0];
+  loadModel(initialModel);
 }
 
 async function init() {

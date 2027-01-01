@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kit Builds — Kitomation</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="home.css" />
+  <style>
+    .kit-hero {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 24px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .kit-hero h1 {
+      font-family: "Fredoka", sans-serif;
+      font-size: clamp(2rem, 4vw, 2.9rem);
+      line-height: 1.1;
+      margin: 6px 0;
+    }
+    .kit-hero p { color: var(--muted); font-weight: 700; max-width: 620px; }
+    .search-bar {
+      max-width: 1120px;
+      margin: 10px auto 0;
+      padding: 0 24px;
+    }
+    .search-input {
+      width: 100%;
+      max-width: 420px;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--blue); }
+    .builds-grid {
+      max-width: 1120px;
+      margin: 22px auto 60px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 18px;
+    }
+    .build-card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 2.5px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .build-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--blue);
+    }
+    .build-emoji { font-size: 2.4rem; }
+    .build-num {
+      font-family: "Fredoka", sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .build-card h3 { font-family: "Fredoka", sans-serif; font-size: 1.2rem; }
+    .build-stats { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+    .build-cta {
+      margin-top: auto;
+      padding-top: 8px;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      color: var(--blue);
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.svg" alt="Kitomation" width="40" height="40" style="border-radius:10px;" />
+      <span class="brand-name">KITOMATION</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="status.html">Status</a>
+      <a href="index.html#contribute">Contribute</a>
+      <a href="index.html#support">☕ Donate</a>
+      <button id="btn-theme" class="btn-secondary" style="padding:7px 12px;font-size:0.95rem;" title="Toggle Light / Dark mode">🌙</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="kit-hero">
+      <div>
+        <a href="index.html" style="font-family:'Fredoka',sans-serif;font-weight:700;color:var(--blue);font-size:0.9rem;">← All Kits</a>
+        <h1 id="kit-title">Loading kit…</h1>
+        <p id="kit-desc"></p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span id="kit-count" class="badge" style="margin:0;">0 Builds</span>
+      </div>
+    </section>
+
+    <div class="search-bar">
+      <input id="build-search" class="search-input" type="search" placeholder="Search builds (e.g. Muscle Car, Mech, Jet)..." />
+    </div>
+
+    <section id="builds-grid" class="builds-grid"></section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      <strong>Kitomation</strong> · Open-Source 3D Brick Builder ·
+      <a href="https://buymeacoffee.com/sesn" target="_blank" rel="noopener noreferrer" style="color:#d97706;">☕ Donate</a>
+    </p>
+  </footer>
+
+  <script>
+    let KIT_ID = null;
+    let MODELS = [];
+
+    function renderBuilds() {
+      const q = document.getElementById("build-search").value.trim().toLowerCase();
+      const grid = document.getElementById("builds-grid");
+      grid.innerHTML = "";
+      MODELS.filter((m) => !q || m.name.toLowerCase().includes(q)).forEach((m) => {
+        const card = document.createElement("a");
+        card.className = "build-card";
+        card.href = `builder.html?kit=${encodeURIComponent(KIT_ID)}&model=${encodeURIComponent(m.id)}`;
+        card.innerHTML = `
+          <div class="build-emoji">${m.emoji || "🧱"}</div>
+          <div class="build-num">Build #${m.number}</div>
+          <h3>${m.name}</h3>
+          <div class="build-stats">${m.totalSteps} steps · ${m.totalParts} bricks</div>
+          <div class="build-cta">Open 3D Builder →</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    async function init() {
+      const params = new URLSearchParams(window.location.search);
+      const catRes = await fetch("kits.json");
+      const { kits } = await catRes.json();
+      const kitMeta = kits.find((k) => k.id === params.get("kit")) || kits[0];
+      KIT_ID = kitMeta.id;
+
+      document.title = `${kitMeta.name} — Kitomation`;
+      document.getElementById("kit-title").textContent = `${kitMeta.emoji || "🧱"} ${kitMeta.name}`;
+      document.getElementById("kit-desc").textContent = kitMeta.description || "";
+
+      const res = await fetch(kitMeta.dataUrl);
+      const data = await res.json();
+      MODELS = data.models || [];
+      document.getElementById("kit-count").textContent = `${MODELS.length} Builds Available`;
+      renderBuilds();
+    }
+
+    document.getElementById("build-search").oninput = renderBuilds;
+
+    const themeBtn = document.getElementById("btn-theme");
+    const applyTheme = (t) => {
+      document.documentElement.dataset.theme = t;
+      themeBtn.textContent = t === "dark" ? "☀️" : "🌙";
+      localStorage.setItem("kitomation-theme", t);
+    };
+    applyTheme(localStorage.getItem("kitomation-theme") || "light");
+    themeBtn.onclick = () => {
+      applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    };
+
+    init();
+  </script>
+</body>
+</html>

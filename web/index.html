@@ -164,7 +164,7 @@
         kits.forEach((k) => {
           const card = document.createElement("a");
           card.className = "kit-card";
-          card.href = `builder.html?kit=${encodeURIComponent(k.id)}`;
+          card.href = `kit.html?kit=${encodeURIComponent(k.id)}`;
           card.style.setProperty("--accent", k.accentColor || "#0099ff");
           card.innerHTML = `
             <div class="kit-emoji">${k.emoji || "🧱"}</div>
@@ -173,7 +173,7 @@
             <p>${k.description || ""}</p>
             <div class="kit-meta">
               <span>${k.modelCount} builds</span>
-              <span class="kit-go">Open 3D →</span>
+              <span class="kit-go">Browse builds →</span>
             </div>
           `;
           grid.appendChild(card);
