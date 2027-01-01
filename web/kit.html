@@ -9,6 +9,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="home.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
   <style>
     .kit-hero {
       max-width: 1120px;
@@ -69,7 +77,24 @@
       transform: translateY(-4px);
       border-color: var(--blue);
     }
-    .build-emoji { font-size: 2.4rem; }
+    .build-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .build-thumb {
+      width: 100%;
+      height: 120px;
+      border-radius: 14px;
+      object-fit: contain;
+      background: linear-gradient(180deg, #f1f7fc 0%, #e4eff8 100%);
+      display: block;
+    }
+    [data-theme="dark"] .build-thumb {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    }
+    .build-emoji { font-size: 1.85rem; }
     .build-num {
       font-family: "Fredoka", sans-serif;
       font-size: 0.76rem;
@@ -131,27 +156,169 @@
     </p>
   </footer>
 
-  <script>
+  <script type="module">
+    import * as THREE from "three";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const STUD = 20, PLATE = 8, STUD_R = 6.0, STUD_H = 4.2;
+    const PART_SPECS = {
+      "11153": { w: 4, d: 1, h: 2, shape: "slope" }, "11212": { w: 3, d: 3, h: 1, shape: "plate" },
+      "11477": { w: 2, d: 1, h: 2, shape: "slope" }, "15068": { w: 2, d: 2, h: 2, shape: "slope" },
+      "16091": { w: 1, d: 1, h: 1, shape: "plate" }, "2412b": { w: 2, d: 1, h: 1, shape: "grille" },
+      "2431":  { w: 4, d: 1, h: 1, shape: "tile" },  "2456":  { w: 6, d: 2, h: 3, shape: "brick" },
+      "3004":  { w: 2, d: 1, h: 3, shape: "brick" }, "3005":  { w: 1, d: 1, h: 3, shape: "brick" },
+      "3020":  { w: 4, d: 2, h: 1, shape: "plate" }, "3021":  { w: 3, d: 2, h: 1, shape: "plate" },
+      "3022":  { w: 2, d: 2, h: 1, shape: "plate" }, "3023":  { w: 2, d: 1, h: 1, shape: "plate" },
+      "3024":  { w: 1, d: 1, h: 1, shape: "plate" }, "3031":  { w: 4, d: 4, h: 1, shape: "plate" },
+      "3032":  { w: 6, d: 4, h: 1, shape: "plate" }, "3036":  { w: 8, d: 6, h: 1, shape: "plate" },
+      "30414": { w: 4, d: 1, h: 3, shape: "brick" }, "3070b": { w: 1, d: 1, h: 1, shape: "tile" },
+      "3460":  { w: 8, d: 1, h: 1, shape: "plate" }, "3622":  { w: 3, d: 1, h: 3, shape: "brick" },
+      "3666":  { w: 6, d: 1, h: 1, shape: "plate" }, "3700":  { w: 2, d: 1, h: 3, shape: "technic" },
+      "3710":  { w: 4, d: 1, h: 1, shape: "plate" }, "3749":  { w: 1.6, d: 0.4, h: 0.4, shape: "axle" },
+      "3795":  { w: 6, d: 2, h: 1, shape: "plate" }, "4079":  { w: 2, d: 2, h: 3, shape: "seat" },
+      "4176":  { w: 6, d: 2, h: 2, shape: "slope" }, "41769": { w: 4, d: 2, h: 1, shape: "wedge" },
+      "41770": { w: 4, d: 2, h: 1, shape: "wedge" }, "4282":  { w: 16, d: 2, h: 1, shape: "plate" },
+      "4286":  { w: 3, d: 1, h: 3, shape: "slope" }, "47753": { w: 4, d: 4, h: 3, shape: "slope" },
+      "4868b": { w: 2, d: 1, h: 2, shape: "round" }, "4869":  { w: 2, d: 1, h: 2, shape: "round" },
+      "50943": { w: 2, d: 2, h: 1, shape: "plate" }, "50950": { w: 3, d: 1, h: 2, shape: "slope" },
+      "54200": { w: 1, d: 1, h: 2, shape: "slope" }, "55982": { w: 1.8, d: 1.8, h: 1.8, shape: "wheel" },
+      "60481": { w: 2, d: 1, h: 6, shape: "slope" }, "60581": { w: 4, d: 1, h: 3, shape: "brick" },
+      "61409": { w: 2, d: 1, h: 2, shape: "grille" },"6141":  { w: 1, d: 1, h: 1, shape: "round" },
+      "62361": { w: 4, d: 2, h: 1, shape: "plate" }, "62701": { w: 2, d: 2, h: 1, shape: "plate" },
+      "63864": { w: 3, d: 1, h: 1, shape: "tile" },  "6541":  { w: 1, d: 1, h: 3, shape: "technic" },
+      "85984": { w: 2, d: 1, h: 2, shape: "slope" }, "87580": { w: 2, d: 2, h: 1, shape: "jumper" },
+      "92402": { w: 2.8, d: 2.8, h: 2.2, shape: "tire" },
+    };
+
     let KIT_ID = null;
     let MODELS = [];
+    let COLORS = {};
+    const thumbCache = new Map();
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setSize(360, 240);
+    renderer.setPixelRatio(1);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.96;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const studGeo = new THREE.CylinderGeometry(STUD_R, STUD_R, STUD_H, 12);
+
+    function renderModelThumb(model) {
+      if (thumbCache.has(model.id)) return thumbCache.get(model.id);
+      const s = new THREE.Scene();
+      s.environment = envTex;
+      s.environmentIntensity = 0.35;
+      s.add(new THREE.HemisphereLight(0xffffff, 0xdbeafe, 0.85));
+      const key = new THREE.DirectionalLight(0xfffdf7, 1.25);
+      key.position.set(220, 480, 260);
+      s.add(key);
+
+      const root = new THREE.Group();
+      const matMap = new Map();
+      const getMat = (cid) => {
+        if (matMap.has(cid)) return matMap.get(cid);
+        const info = COLORS[String(cid)] || { hex: "#94a3b8", alpha: 1 };
+        const m = new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color(cid === 0 ? "#334155" : info.hex),
+          roughness: 0.28,
+          clearcoat: 0.45,
+          transparent: info.alpha < 1,
+          opacity: info.alpha,
+        });
+        matMap.set(cid, m);
+        return m;
+      };
+
+      model.steps.forEach((st) => st.parts.forEach((p) => {
+        const sp = PART_SPECS[p.part] || { w: 1, d: 2, h: 1, shape: "plate" };
+        const g = new THREE.Group();
+        const mat = getMat(p.color);
+        const w = sp.w * STUD - 0.6, d = sp.d * STUD - 0.6, h = sp.h * PLATE - 0.4;
+        if (sp.shape === "tire" || sp.shape === "wheel") {
+          const mesh = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.5, w * 0.5, h * 0.85, 16), mat);
+          mesh.rotation.z = Math.PI / 2;
+          g.add(mesh);
+        } else if (sp.shape === "round") {
+          const mesh = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.46, w * 0.46, h, 14), mat);
+          mesh.position.y = -h / 2;
+          g.add(mesh);
+        } else {
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+          mesh.position.y = -h / 2;
+          g.add(mesh);
+          if (["brick", "plate", "technic", "wedge"].includes(sp.shape)) {
+            for (let ix = 0; ix < Math.max(1, Math.round(sp.w)); ix++) {
+              for (let iz = 0; iz < Math.max(1, Math.round(sp.d)); iz++) {
+                const stMesh = new THREE.Mesh(studGeo, mat);
+                stMesh.position.set((ix - (Math.round(sp.w) - 1) / 2) * STUD, STUD_H / 2, (iz - (Math.round(sp.d) - 1) / 2) * STUD);
+                g.add(stMesh);
+              }
+            }
+          }
+        }
+        const [x, y, z] = p.pos, r = p.rot;
+        g.applyMatrix4(new THREE.Matrix4().set(r[0], -r[1], r[2], x, -r[3], r[4], -r[5], -y, r[6], -r[7], r[8], z, 0, 0, 0, 1));
+        root.add(g);
+      }));
+      s.add(root);
+      root.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(root);
+      const center = box.getCenter(new THREE.Vector3());
+      const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 4000);
+      cam.position.copy(center).addScaledVector(new THREE.Vector3(-1, 0.72, 1.1).normalize(), 900);
+      cam.lookAt(center);
+      cam.updateMatrixWorld(true);
+      const inv = cam.matrixWorldInverse;
+      let vx0 = Infinity, vx1 = -Infinity, vy0 = Infinity, vy1 = -Infinity;
+      [box.min.x, box.max.x].forEach((cx) => [box.min.y, box.max.y].forEach((cy) => [box.min.z, box.max.z].forEach((cz) => {
+        const v = new THREE.Vector3(cx, cy, cz).applyMatrix4(inv);
+        vx0 = Math.min(vx0, v.x); vx1 = Math.max(vx1, v.x);
+        vy0 = Math.min(vy0, v.y); vy1 = Math.max(vy1, v.y);
+      })));
+      const aspect = 360 / 240;
+      const vh = Math.max((vy1 - vy0) * 1.15, ((vx1 - vx0) * 1.15) / aspect);
+      cam.left = -(vh * aspect) / 2; cam.right = (vh * aspect) / 2;
+      cam.top = vh / 2; cam.bottom = -vh / 2;
+      cam.updateProjectionMatrix();
+      renderer.render(s, cam);
+      const url = renderer.domElement.toDataURL("image/png");
+      thumbCache.set(model.id, url);
+      return url;
+    }
 
     function renderBuilds() {
       const q = document.getElementById("build-search").value.trim().toLowerCase();
       const grid = document.getElementById("builds-grid");
       grid.innerHTML = "";
-      MODELS.filter((m) => !q || m.name.toLowerCase().includes(q)).forEach((m) => {
+      const list = MODELS.filter((m) => !q || m.name.toLowerCase().includes(q));
+      const imgs = [];
+      list.forEach((m) => {
         const card = document.createElement("a");
         card.className = "build-card";
         card.href = `builder.html?kit=${encodeURIComponent(KIT_ID)}&model=${encodeURIComponent(m.id)}`;
         card.innerHTML = `
-          <div class="build-emoji">${m.emoji || "🧱"}</div>
-          <div class="build-num">Build #${m.number}</div>
+          <img class="build-thumb" alt="${m.name} 3D preview" />
+          <div class="build-card-top">
+            <span class="build-num">Build #${m.number}</span>
+            <span class="build-emoji">${m.emoji || "🧱"}</span>
+          </div>
           <h3>${m.name}</h3>
           <div class="build-stats">${m.totalSteps} steps · ${m.totalParts} bricks</div>
           <div class="build-cta">Open 3D Builder →</div>
         `;
         grid.appendChild(card);
+        imgs.push({ img: card.querySelector("img"), model: m });
       });
+
+      let i = 0;
+      const step = () => {
+        if (i >= imgs.length) return;
+        const { img, model } = imgs[i++];
+        if (img.isConnected) img.src = renderModelThumb(model);
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
     }
 
     async function init() {
@@ -168,6 +335,7 @@
       const res = await fetch(kitMeta.dataUrl);
       const data = await res.json();
       MODELS = data.models || [];
+      COLORS = data.colors || {};
       document.getElementById("kit-count").textContent = `${MODELS.length} Builds Available`;
       renderBuilds();
     }
