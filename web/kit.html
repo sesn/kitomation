@@ -39,6 +39,55 @@
       max-width: 1120px;
       margin: 10px auto 0;
       padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-pill {
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      background: var(--card);
+      color: var(--ink);
+      font-family: "Fredoka", sans-serif;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    .status-chip {
+      font-family: "Fredoka", sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .chip-done { background: #dcfce7; color: #166534; }
+    .chip-in_progress { background: #dbeafe; color: #1d4ed8; }
+    .chip-todo { background: #fef3c7; color: #92400e; }
+    .build-card.non-done {
+      border: 2px dashed rgba(148, 163, 184, 0.45);
+      cursor: default;
+    }
+    .build-card.non-done:hover { transform: none; border-color: rgba(148, 163, 184, 0.6); }
+    .build-placeholder {
+      width: 100%;
+      height: 120px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.6rem;
+      background: linear-gradient(180deg, #f1f7fc 0%, #e4eff8 100%);
+    }
+    [data-theme="dark"] .build-placeholder {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
     }
     .search-input {
       width: 100%;
@@ -144,6 +193,12 @@
 
     <div class="search-bar">
       <input id="build-search" class="search-input" type="search" placeholder="Search builds (e.g. Muscle Car, Mech, Jet)..." />
+      <div class="filter-pills">
+        <button class="filter-pill active" data-filter="all">All</button>
+        <button class="filter-pill" data-filter="done">✅ Done</button>
+        <button class="filter-pill" data-filter="in_progress">🚧 In Progress</button>
+        <button class="filter-pill" data-filter="todo">📝 Todo</button>
+      </div>
     </div>
 
     <section id="builds-grid" class="builds-grid"></section>
@@ -192,7 +247,9 @@
 
     let KIT_ID = null;
     let MODELS = [];
+    let PLANNED = [];
     let COLORS = {};
+    let activeFilter = "all";
     const thumbCache = new Map();
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -291,24 +348,43 @@
       const q = document.getElementById("build-search").value.trim().toLowerCase();
       const grid = document.getElementById("builds-grid");
       grid.innerHTML = "";
-      const list = MODELS.filter((m) => !q || m.name.toLowerCase().includes(q));
+      const allItems = [
+        ...MODELS.map((m) => ({ ...m, status: m.status || "done", isLive: true })),
+        ...PLANNED.map((p) => ({ ...p, isLive: false })),
+      ];
+      const list = allItems.filter((m) => {
+        if (activeFilter !== "all" && m.status !== activeFilter) return false;
+        return !q || m.name.toLowerCase().includes(q);
+      });
+      const badgeLabel = {
+        done: "✅ Done",
+        in_progress: "🚧 In Progress",
+        todo: "📝 Todo",
+      };
       const imgs = [];
       list.forEach((m) => {
-        const card = document.createElement("a");
-        card.className = "build-card";
-        card.href = `builder.html?kit=${encodeURIComponent(KIT_ID)}&model=${encodeURIComponent(m.id)}`;
+        const isLive = m.isLive;
+        const card = document.createElement(isLive ? "a" : "div");
+        card.className = `build-card ${isLive ? "" : "non-done"}`;
+        if (isLive) card.href = `builder.html?kit=${encodeURIComponent(KIT_ID)}&model=${encodeURIComponent(m.id)}`;
         card.innerHTML = `
-          <img class="build-thumb" alt="${m.name} 3D preview" />
+          ${
+            isLive
+              ? `<img class="build-thumb" alt="${m.name} 3D preview" />`
+              : `<div class="build-placeholder">${m.emoji || "🧱"}</div>`
+          }
           <div class="build-card-top">
-            <span class="build-num">Build #${m.number}</span>
-            <span class="build-emoji">${m.emoji || "🧱"}</span>
+            <span class="build-num">${m.number ? `Build #${m.number}` : "Upcoming"}</span>
+            <span class="status-chip chip-${m.status}">${badgeLabel[m.status] || m.status}</span>
           </div>
-          <h3>${m.name}</h3>
-          <div class="build-stats">${m.totalSteps} steps · ${m.totalParts} bricks</div>
-          <div class="build-cta">Open 3D Builder →</div>
+          <h3>${m.emoji || "🧱"} ${m.name}</h3>
+          <div class="build-stats">${isLive ? `${m.totalSteps} steps · ${m.totalParts} bricks` : (m.notes || "Coming soon")}</div>
+          <div class="build-cta" style="color:${isLive ? "var(--blue)" : "var(--muted)"};">
+            ${isLive ? "Open 3D Builder →" : (m.status === "in_progress" ? "Work in progress…" : "Not started yet")}
+          </div>
         `;
         grid.appendChild(card);
-        imgs.push({ img: card.querySelector("img"), model: m });
+        if (isLive) imgs.push({ img: card.querySelector("img"), model: m });
       });
 
       let i = 0;
@@ -335,12 +411,22 @@
       const res = await fetch(kitMeta.dataUrl);
       const data = await res.json();
       MODELS = data.models || [];
+      PLANNED = data.kit?.plannedBuilds || [];
       COLORS = data.colors || {};
-      document.getElementById("kit-count").textContent = `${MODELS.length} Builds Available`;
+      const totalCount = MODELS.length + PLANNED.length;
+      document.getElementById("kit-count").textContent = `${MODELS.length} / ${totalCount} Done`;
       renderBuilds();
     }
 
     document.getElementById("build-search").oninput = renderBuilds;
+    document.querySelectorAll(".filter-pill").forEach((btn) => {
+      btn.onclick = () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll(".filter-pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderBuilds();
+      };
+    });
 
     const themeBtn = document.getElementById("btn-theme");
     const applyTheme = (t) => {
