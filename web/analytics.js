@@ -2,7 +2,7 @@
 // Plug in your GoatCounter site code (free & open-source at https://www.goatcounter.com/)
 // OR Cloudflare Web Analytics token below to start receiving live stats.
 const KITOMATION_ANALYTICS = {
-  goatcounterCode: "", // e.g. "kitomation" -> loads https://kitomation.goatcounter.com/count
+  goatcounterCode: "sesn", // -> https://sesn.goatcounter.com/count
   debug: false,
 };
 
