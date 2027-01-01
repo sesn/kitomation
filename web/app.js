@@ -340,6 +340,7 @@ let playSpeed = 1;
 let playTimer = null;
 let exploded = false;
 let stars = 0;
+let buildMode = "click"; // "click" (default) | "search"
 let pickedCorrectBrick = false;
 let ghostMeshes = [];
 const partThumbCache = new Map();
@@ -555,14 +556,14 @@ function setupBuildTray() {
   const targetSpec = PART_SPECS[targetPart.part] || { name: targetPart.part };
   const targetColor = DATA.colors[String(targetPart.color)] || { name: "Brick", hex: "#94a3b8" };
 
-  // Add subtle pulsing ghost meshes for the next step (dimmed until brick is picked!)
+  // Add pulsing ghost meshes (bright immediately in Click mode, subtle in Search & Snap mode)
   nextStepObj.parts.forEach((p) => {
     const g = createBrickMesh(p, DATA.colors, true);
     g.traverse((c) => {
       if (c.isMesh && c.material) {
         c.material = c.material.clone();
-        c.material.opacity = 0.2;
-        c.material.emissiveIntensity = 0.25;
+        c.material.opacity = buildMode === "click" ? 0.52 : 0.2;
+        c.material.emissiveIntensity = buildMode === "click" ? 0.85 : 0.25;
       }
     });
     modelGroup.add(g);
@@ -586,7 +587,10 @@ function setupBuildTray() {
   });
 
   const targetKey = `${targetPart.part}|${targetPart.color}`;
-  $("tray-message").textContent = `Step ${currentStep + 1} · ① Find & pick ${nextStepObj.parts.length}× ${targetColor.name} ${targetSpec.name} from your Parts Board (${boardPieces.length} types left)`;
+  $("tray-message").textContent =
+    buildMode === "click"
+      ? `Step ${currentStep + 1} · Click ${targetColor.name} ${targetSpec.name} or the green spot!`
+      : `Step ${currentStep + 1} · ① Find & pick ${nextStepObj.parts.length}× ${targetColor.name} ${targetSpec.name} (${boardPieces.length} left)`;
 
   boardPieces.forEach((bp) => {
     const isCorrect = `${bp.part}|${bp.color}` === targetKey;
@@ -606,6 +610,13 @@ function setupBuildTray() {
     `;
     btn.onclick = () => {
       if (isCorrect) {
+        if (buildMode === "click") {
+          stars += 1;
+          $("star-count").querySelector("span").textContent = stars;
+          launchConfetti(14);
+          goToStep(currentStep + 1, true);
+          return;
+        }
         pickedCorrectBrick = true;
         playSnapSound();
         document.querySelectorAll(".tray-card").forEach((c) => c.classList.remove("selected", "hint"));
@@ -786,6 +797,19 @@ function wireEvents() {
   $("btn-close-manual").onclick = () => $("manual-overlay").classList.add("hidden");
   $("btn-print-manual").onclick = () => printFullGuide();
 
+  $("build-opt-click").onclick = () => {
+    buildMode = "click";
+    $("build-opt-click").classList.add("active");
+    $("build-opt-search").classList.remove("active");
+    if (mode === "build") { clearGhosts(); setupBuildTray(); }
+  };
+  $("build-opt-search").onclick = () => {
+    buildMode = "search";
+    $("build-opt-search").classList.add("active");
+    $("build-opt-click").classList.remove("active");
+    if (mode === "build") { clearGhosts(); setupBuildTray(); }
+  };
+
   $("btn-hint").onclick = () => {
     const right = document.querySelector('.tray-card[data-correct="1"]');
     if (right) {
@@ -865,7 +889,7 @@ function wireEvents() {
     raycaster.setFromCamera(pointer, camera);
     const hits = raycaster.intersectObjects(ghostMeshes, true);
     if (hits.length > 0) {
-      if (!pickedCorrectBrick) {
+      if (buildMode === "search" && !pickedCorrectBrick) {
         playBoingSound();
         $("tray-message").textContent = "First ① pick the right brick from the tray below! 👇";
         return;
