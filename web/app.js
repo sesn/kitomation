@@ -148,7 +148,7 @@ scene.fog = new THREE.Fog(0xd8f3ff, 900, 2600);
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 1, 5000);
 camera.position.set(280, 220, 320);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
@@ -157,9 +157,10 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.92;
 container.appendChild(renderer.domElement);
 
-// Subtle studio environment map for stud sheen without washing out colors
+// Single shared studio environment map (reused by main scene, manual & thumbnails!)
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const sharedEnvTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environment = sharedEnvTex;
 scene.environmentIntensity = 0.25;
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -203,9 +204,33 @@ scene.add(grid);
 const modelGroup = new THREE.Group();
 scene.add(modelGroup);
 
-// --- Brick Geometry Builder ---
+// --- Brick Geometry Builder (shared GPU caches = identical quality, far less memory) ---
 const studGeo = new THREE.CylinderGeometry(STUD_R, STUD_R, STUD_H, 16);
 const matCache = new Map();
+const geoCache = new Map();
+const edgeGeoCache = new Map();
+const edgeMatCache = new Map();
+
+function getCachedGeo(key, factory) {
+  if (!geoCache.has(key)) geoCache.set(key, factory());
+  return geoCache.get(key);
+}
+function getCachedEdgeGeo(key, sourceGeo) {
+  if (!edgeGeoCache.has(key)) edgeGeoCache.set(key, new THREE.EdgesGeometry(sourceGeo));
+  return edgeGeoCache.get(key);
+}
+function getEdgeMat(kind) {
+  if (!edgeMatCache.has(kind)) {
+    const cfg =
+      kind === "ghost"
+        ? { color: 0x15803d, opacity: 0.85 }
+        : kind === "dark"
+        ? { color: 0xffffff, opacity: 0.28 }
+        : { color: 0x0f172a, opacity: 0.2 };
+    edgeMatCache.set(kind, new THREE.LineBasicMaterial({ ...cfg, transparent: true }));
+  }
+  return edgeMatCache.get(kind);
+}
 
 function getMaterial(colorId, colors, isGhost = false) {
   const key = `${colorId}-${isGhost ? "g" : "s"}`;
@@ -238,50 +263,47 @@ function createBrickMesh(partObj, colors, isGhost = false) {
   const group = new THREE.Group();
   const mat = getMaterial(partObj.color, colors, isGhost);
   const isDark = partObj.color === 0;
-  const edgeMat = new THREE.LineBasicMaterial({
-    color: isGhost ? 0x15803d : isDark ? 0xffffff : 0x0f172a,
-    transparent: true,
-    opacity: isGhost ? 0.85 : isDark ? 0.28 : 0.2,
-  });
+  const edgeMat = getEdgeMat(isGhost ? "ghost" : isDark ? "dark" : "light");
 
   const w = spec.w * STUD - 0.6;
   const d = spec.d * STUD - 0.6;
   const h = spec.h * PLATE - 0.4;
 
   if (spec.shape === "tire") {
-    const tireGeo = new THREE.CylinderGeometry(w * 0.55, w * 0.55, h * 0.9, 24);
+    const tireGeo = getCachedGeo(`tire-${w}-${h}`, () => new THREE.CylinderGeometry(w * 0.55, w * 0.55, h * 0.9, 24));
     const mesh = new THREE.Mesh(tireGeo, mat);
     mesh.rotation.z = Math.PI / 2;
     mesh.castShadow = !isGhost;
     group.add(mesh);
   } else if (spec.shape === "wheel") {
-    const wheelGeo = new THREE.CylinderGeometry(w * 0.46, w * 0.46, h * 0.85, 20);
+    const wheelGeo = getCachedGeo(`wheel-${w}-${h}`, () => new THREE.CylinderGeometry(w * 0.46, w * 0.46, h * 0.85, 20));
     const mesh = new THREE.Mesh(wheelGeo, mat);
     mesh.rotation.z = Math.PI / 2;
     mesh.castShadow = !isGhost;
     group.add(mesh);
   } else if (spec.shape === "round") {
-    const cylGeo = new THREE.CylinderGeometry(w * 0.48, w * 0.48, h, 20);
+    const cylGeo = getCachedGeo(`round-${w}-${h}`, () => new THREE.CylinderGeometry(w * 0.48, w * 0.48, h, 20));
     const mesh = new THREE.Mesh(cylGeo, mat);
     mesh.position.y = -h / 2;
     mesh.castShadow = !isGhost;
     group.add(mesh);
   } else if (spec.shape === "axle") {
-    const axGeo = new THREE.CylinderGeometry(3.2, 3.2, d, 12);
+    const axGeo = getCachedGeo(`axle-${d}`, () => new THREE.CylinderGeometry(3.2, 3.2, d, 12));
     const mesh = new THREE.Mesh(axGeo, mat);
     mesh.rotation.x = Math.PI / 2;
     group.add(mesh);
   } else {
     // Standard brick / plate / tile / grille / slope / wedge / seat
     // In LDraw, origin y=0 is the TOP surface (stud base); body extends down (-Y in Three.js).
-    const bodyGeo = new THREE.BoxGeometry(w, h, d);
+    const boxKey = `box-${w}-${h}-${d}`;
+    const bodyGeo = getCachedGeo(boxKey, () => new THREE.BoxGeometry(w, h, d));
     const mesh = new THREE.Mesh(bodyGeo, mat);
     mesh.position.y = -h / 2;
     mesh.castShadow = !isGhost;
     mesh.receiveShadow = !isGhost;
     group.add(mesh);
 
-    const wire = new THREE.LineSegments(new THREE.EdgesGeometry(bodyGeo), edgeMat);
+    const wire = new THREE.LineSegments(getCachedEdgeGeo(boxKey, bodyGeo), edgeMat);
     wire.position.y = -h / 2;
     group.add(wire);
 
@@ -305,8 +327,9 @@ function createBrickMesh(partObj, colors, isGhost = false) {
       stud.position.set(0, STUD_H / 2, 0);
       group.add(stud);
     } else if (spec.shape === "grille") {
+      const barGeo = getCachedGeo(`grille-${d}`, () => new THREE.BoxGeometry(2.2, 1.5, d - 2));
       for (let i = -2; i <= 2; i++) {
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.5, d - 2), mat);
+        const bar = new THREE.Mesh(barGeo, mat);
         bar.position.set(i * 6.2, 0.7, 0);
         group.add(bar);
       }
@@ -958,7 +981,7 @@ function fitOrthoCameraToBox(box, aspect, camDir, pad = 1.12) {
 
 function makeManualScene() {
   const s = new THREE.Scene();
-  s.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  s.environment = sharedEnvTex;
   s.environmentIntensity = 0.42;
   s.add(new THREE.HemisphereLight(0xffffff, 0xdbeafe, 0.95));
   const key = new THREE.DirectionalLight(0xfffdf7, 1.45);
