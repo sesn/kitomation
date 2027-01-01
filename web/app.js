@@ -569,53 +569,48 @@ function setupBuildTray() {
     ghostMeshes.push(g);
   });
 
-  // Build 4 realistic choices pulled from the ACTUAL model's parts bin
-  const choices = [
-    {
-      correct: true,
-      part: targetPart.part,
-      color: targetPart.color,
-      label: `${targetSpec.name}`,
-      sub: targetColor.name,
-      hex: targetColor.hex,
-    },
-  ];
-  const modelPool = [];
-  currentModel.steps.forEach((s) => s.parts.forEach((p) => modelPool.push(p)));
-  let guard = 0;
-  while (choices.length < 4 && guard < 120) {
-    guard++;
-    const rp = modelPool[Math.floor(Math.random() * modelPool.length)];
-    if (!rp) break;
-    if (choices.some((c) => c.part === rp.part && String(c.color) === String(rp.color))) continue;
-    const col = DATA.colors[String(rp.color)] || { name: "Brick", hex: "#94a3b8" };
-    const sp = PART_SPECS[rp.part] || { name: rp.part };
-    choices.push({ correct: false, part: rp.part, color: rp.color, label: sp.name, sub: col.name, hex: col.hex });
+  // Build the FULL Parts Board: every unique (part, color) in this model with REMAINING count!
+  const remainingMap = new Map();
+  for (let s = currentStep; s < currentModel.steps.length; s++) {
+    currentModel.steps[s].parts.forEach((p) => {
+      const key = `${p.part}|${p.color}`;
+      const existing = remainingMap.get(key);
+      if (existing) existing.qty += 1;
+      else remainingMap.set(key, { part: p.part, color: p.color, qty: 1 });
+    });
   }
-  choices.sort(() => Math.random() - 0.5);
+  const boardPieces = Array.from(remainingMap.values()).sort((a, b) => {
+    const an = (PART_SPECS[a.part]?.name || a.part);
+    const bn = (PART_SPECS[b.part]?.name || b.part);
+    return an.localeCompare(bn) || a.color - b.color;
+  });
 
-  $("tray-message").textContent = `Step ${currentStep + 1} · ① Find & pick ${nextStepObj.parts.length}× ${targetColor.name} ${targetSpec.name}`;
+  const targetKey = `${targetPart.part}|${targetPart.color}`;
+  $("tray-message").textContent = `Step ${currentStep + 1} · ① Find & pick ${nextStepObj.parts.length}× ${targetColor.name} ${targetSpec.name} from your Parts Board (${boardPieces.length} types left)`;
 
-  choices.forEach((ch) => {
+  boardPieces.forEach((bp) => {
+    const isCorrect = `${bp.part}|${bp.color}` === targetKey;
+    const sp = PART_SPECS[bp.part] || { name: bp.part };
+    const col = DATA.colors[String(bp.color)] || { name: "Brick", hex: "#94a3b8" };
     const btn = document.createElement("button");
     btn.className = "tray-card";
-    if (ch.correct) btn.dataset.correct = "1";
-    const thumbUrl = renderPartThumbDataUrl(ch.part, ch.color);
+    if (isCorrect) btn.dataset.correct = "1";
+    const thumbUrl = renderPartThumbDataUrl(bp.part, bp.color);
     btn.innerHTML = `
-      <img class="tray-thumb" src="${thumbUrl}" alt="${ch.label}" />
+      <span class="tray-qty">×${bp.qty}</span>
+      <img class="tray-thumb" src="${thumbUrl}" alt="${sp.name}" />
       <div style="text-align:left;line-height:1.15;">
-        <div style="font-size:0.86rem;font-weight:700;">${ch.label}</div>
-        <div style="font-size:0.72rem;color:#64748b;">${ch.sub}</div>
+        <div style="font-size:0.82rem;font-weight:700;">${sp.name}</div>
+        <div style="font-size:0.7rem;color:#64748b;">${col.name}</div>
       </div>
     `;
     btn.onclick = () => {
-      if (ch.correct) {
+      if (isCorrect) {
         pickedCorrectBrick = true;
         playSnapSound();
         document.querySelectorAll(".tray-card").forEach((c) => c.classList.remove("selected", "hint"));
         btn.classList.add("selected");
-        $("tray-message").textContent = `✅ Got it! ② Now click the glowing green spot on the board to snap it on!`;
-        // Brighten the ghost target so kids see exactly where to snap
+        $("tray-message").textContent = `✅ Picked ${col.name} ${sp.name}! ② Now click the glowing green spot on the board to snap it on!`;
         ghostMeshes.forEach((g) => {
           g.traverse((c) => {
             if (c.isMesh && c.material) {
@@ -627,7 +622,8 @@ function setupBuildTray() {
       } else {
         playBoingSound();
         btn.style.borderColor = "#ff4d5a";
-        $("tray-message").textContent = `Not quite — search for the ${targetColor.name} ${targetSpec.name}! 🔍`;
+        setTimeout(() => { if (!btn.classList.contains("selected")) btn.style.borderColor = ""; }, 650);
+        $("tray-message").textContent = `Not that one! Keep searching for ${targetColor.name} ${targetSpec.name} 🔍`;
       }
     };
     trayItems.appendChild(btn);
@@ -792,7 +788,10 @@ function wireEvents() {
 
   $("btn-hint").onclick = () => {
     const right = document.querySelector('.tray-card[data-correct="1"]');
-    if (right) right.classList.add("hint");
+    if (right) {
+      right.classList.add("hint");
+      right.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
   };
 
   $("btn-sound").onclick = () => {
