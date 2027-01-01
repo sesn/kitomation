@@ -40,11 +40,11 @@
     {
       "modelNumber": "4000048",
       "name": "Bugatti Type 35",
-      "emoji": "\ud83e\uddf1",
-      "status": "planned",
+      "emoji": "\ud83c\udfce\ufe0f",
+      "status": "done",
       "builds": 1,
-      "kitId": null,
-      "notes": "Rebrickable 2026 \u00b7 1600 parts",
+      "kitId": "vintage-racer-4000048",
+      "notes": "AI-generated 27-step royal-blue open-cockpit racer with white stripe & side exhaust.",
       "imgUrl": "assets/previews/4000048.jpg"
     },
     {

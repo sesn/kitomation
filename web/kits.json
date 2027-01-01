@@ -10,6 +10,17 @@
       "referenceInventory": "31074-1 (Rocket Rally Car)",
       "modelCount": 18,
       "dataUrl": "kits/architect-3128.json"
+    },
+    {
+      "id": "vintage-racer-4000048",
+      "modelNumber": "4000048",
+      "name": "Bugatti Type 35",
+      "emoji": "\ud83c\udfce\ufe0f",
+      "accentColor": "#2563eb",
+      "description": "AI-generated vintage royal-blue open-cockpit racer with white stripe & side exhaust",
+      "referenceInventory": "Kitomation AI Original Build",
+      "modelCount": 1,
+      "dataUrl": "kits/vintage-racer-4000048.json"
     }
   ]
 }
