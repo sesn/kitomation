@@ -40,7 +40,7 @@
           🛠️ Virtual Build
         </button>
         <button id="mode-2d" class="mode-btn" role="tab" aria-selected="false">
-          📄 2D Manual
+          📄 Manual
         </button>
       </div>
     </div>
@@ -69,20 +69,56 @@
     </div>
   </section>
 
-  <!-- 2D Classic Instruction Manual Overlay -->
-  <section id="manual-overlay" class="overlay hidden" aria-label="2D Instruction Manual">
+  <!-- Official-Style Interactive Building Instructions Manual -->
+  <section id="manual-overlay" class="overlay hidden" aria-label="Instruction Manual">
     <div class="gallery-modal manual-modal">
       <div class="gallery-header">
         <div>
-          <h2 id="manual-title">📄 2D Instruction Manual</h2>
-          <p style="font-size:0.84rem;font-weight:700;color:var(--muted);">Classic flat isometric steps — click any step to jump there in 3D!</p>
+          <h2 id="manual-title">📄 Building Instructions</h2>
+          <p id="manual-subtitle" style="font-size:0.84rem;font-weight:700;color:var(--muted);">Official-style booklet — flip pages or jump straight to 3D!</p>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <div class="mode-switch" role="tablist" aria-label="Manual layout">
+            <button id="btn-manual-booklet" class="mode-btn active" role="tab">📖 Booklet</button>
+            <button id="btn-manual-grid" class="mode-btn" role="tab">🔲 Grid</button>
+          </div>
           <button id="btn-print-manual" class="accent-pill">🖨️ Print</button>
           <button id="btn-close-manual" class="close-btn" aria-label="Close">✕</button>
         </div>
       </div>
-      <div id="manual-grid" class="manual-grid"></div>
+
+      <!-- Booklet View (1 big step per page like official PDF manuals) -->
+      <div id="manual-booklet" class="manual-booklet">
+        <div class="booklet-page">
+          <div class="booklet-left">
+            <div id="booklet-step-num" class="booklet-step-num">1</div>
+            <div id="booklet-section" class="booklet-section">Chassis</div>
+            <div class="booklet-callout">
+              <img id="booklet-part-img" alt="Required piece" />
+              <div class="booklet-callout-info">
+                <span id="booklet-part-qty" class="booklet-qty">1×</span>
+                <span id="booklet-part-name" class="booklet-part-name">Plate 2×16</span>
+                <span id="booklet-part-color" class="booklet-part-color">Black</span>
+              </div>
+            </div>
+            <button id="btn-booklet-open-3d" class="primary-pill" style="margin-top:auto;">🧊 View in 3D</button>
+          </div>
+          <div class="booklet-stage">
+            <img id="booklet-main-img" alt="Step render" />
+          </div>
+        </div>
+        <div class="booklet-nav">
+          <button id="btn-booklet-prev" class="ctrl-btn" style="width:auto;padding:8px 18px;font-family:'Fredoka',sans-serif;font-weight:700;">◀ Prev</button>
+          <div class="booklet-progress">
+            <div id="booklet-progress-fill" class="booklet-progress-fill"></div>
+          </div>
+          <span id="booklet-page-label" class="booklet-page-label">1 / 1</span>
+          <button id="btn-booklet-next" class="ctrl-btn" style="width:auto;padding:8px 18px;font-family:'Fredoka',sans-serif;font-weight:700;">Next ▶</button>
+        </div>
+      </div>
+
+      <!-- Grid Overview -->
+      <div id="manual-grid" class="manual-grid hidden"></div>
     </div>
   </section>
 

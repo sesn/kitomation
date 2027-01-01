@@ -807,137 +807,40 @@ function wireEvents() {
   });
 }
 
-// --- High-Quality 3D Orthographic Manual Renderer ---
-// Uses an offscreen Three.js WebGLRenderer with the exact model meshes & real depth buffer:
-// ZERO z-order bugs, ZERO clipping, razor-sharp 3D studs, and bright orange new-part highlights.
+// --- Official-Style Interactive Building Instructions Renderer ---
+// Powers both:
+//   1. Booklet View: 1 big step per page with giant numeral, white 3D piece callout box & full-size render
+//   2. Grid Overview: All steps as crisp 3D orthographic snapshots
 let manualRenderer = null;
 let manualRenderToken = 0;
+let manualState = null;
 
-function getManualRenderer() {
+function getManualRenderer(w = 1100, h = 680) {
   if (!manualRenderer) {
     manualRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-    manualRenderer.setSize(780, 480);
     manualRenderer.setPixelRatio(1);
     manualRenderer.toneMapping = THREE.ACESFilmicToneMapping;
     manualRenderer.toneMappingExposure = 0.96;
   }
+  manualRenderer.setSize(w, h);
   return manualRenderer;
 }
 
-function openManual2D() {
-  if (!currentModel) return;
-  stopPlay();
-  const token = ++manualRenderToken;
-  $("manual-title").textContent = `📄 ${currentModel.emoji} ${currentModel.name} — 3D Manual`;
-  const gridEl = $("manual-grid");
-  gridEl.innerHTML = "";
-  $("manual-overlay").classList.remove("hidden");
-
-  // Build card placeholders immediately so the modal opens instantaneously
-  const cards = currentModel.steps.map((stepObj) => {
-    const p0 = stepObj.parts[0];
-    const spec = PART_SPECS[p0.part] || { name: p0.part };
-    const col = DATA.colors[String(p0.color)] || { name: "Brick", hex: "#94a3b8" };
-    const card = document.createElement("div");
-    card.className = "manual-card";
-    card.innerHTML = `
-      <div class="manual-card-head">
-        <div style="display:flex;align-items:baseline;gap:6px;">
-          <span class="manual-step-num">${stepObj.step}</span>
-          <span style="font-size:0.7rem;font-weight:800;color:var(--muted);">${stepObj.section}</span>
-        </div>
-        <span class="manual-part-badge"><i style="background:${col.hex}"></i>${spec.name}</span>
-      </div>
-      <img class="manual-shot" alt="Step ${stepObj.step}" />
-    `;
-    card.onclick = () => {
-      manualRenderToken++;
-      $("manual-overlay").classList.add("hidden");
-      goToStep(stepObj.step, true);
-    };
-    gridEl.appendChild(card);
-    return card.querySelector("img");
-  });
-
-  // Build a dedicated clean studio scene using exact model meshes
-  const mScene = new THREE.Scene();
-  mScene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  mScene.environmentIntensity = 0.42;
-  mScene.add(new THREE.HemisphereLight(0xffffff, 0xdbeafe, 0.95));
-  const key = new THREE.DirectionalLight(0xfffdf7, 1.45);
-  key.position.set(220, 480, 260);
-  mScene.add(key);
-  const fill = new THREE.DirectionalLight(0xdbeafe, 0.65);
-  fill.position.set(-280, 220, -200);
-  mScene.add(fill);
-
-  // Subtle stud rim material + lifted charcoal for black bricks so every dot pops clearly!
-  const manualColors = {
-    ...DATA.colors,
-    "0": { name: "Black", hex: "#334155", alpha: 1.0 },
-  };
-  const studRimGeo = new THREE.EdgesGeometry(new THREE.CylinderGeometry(STUD_R, STUD_R, 0.1, 18));
-  const studRimDarkMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.42 });
-  const studRimLightMat = new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.25 });
-
-  const root = new THREE.Group();
-  mScene.add(root);
-
-  const blackManualMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color("#334155"),
-    roughness: 0.28,
-    metalness: 0.04,
-    clearcoat: 0.55,
-    clearcoatRoughness: 0.16,
-  });
-
-  const stepGroups = currentModel.steps.map((stepObj) => {
-    const g = new THREE.Group();
-    stepObj.parts.forEach((p) => {
-      const m = createBrickMesh(p, manualColors, false);
-      // Add crisp rim outline around every stud so dots are super clear even on black bricks
-      const isDark = p.color === 0;
-      const rimMat = isDark ? studRimDarkMat : studRimLightMat;
-      m.traverse((child) => {
-        if (child.isMesh && isDark) {
-          child.material = blackManualMat;
-        }
-        if (child.isMesh && child.geometry === studGeo) {
-          const rim = new THREE.LineSegments(studRimGeo, rimMat);
-          rim.position.y = STUD_H / 2 + 0.15;
-          child.add(rim);
-        }
-      });
-      g.add(m);
-    });
-    root.add(g);
-    return g;
-  });
-
-  // Compute full-model bounding box in world space so every card shares the exact same framing
-  root.updateMatrixWorld(true);
-  const fullBox = new THREE.Box3().setFromObject(root);
-  const center = fullBox.getCenter(new THREE.Vector3());
-
-  // Set up crisp isometric orthographic camera
-  const W = 780, H = 480;
-  const aspect = W / H;
+function fitOrthoCameraToBox(box, aspect, camDir, pad = 1.12) {
+  const center = box.getCenter(new THREE.Vector3());
   const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 4000);
-  const camDir = new THREE.Vector3(-1, 0.78, 1.05).normalize();
   orthoCam.position.copy(center).addScaledVector(camDir, 1000);
   orthoCam.lookAt(center);
   orthoCam.updateMatrixWorld(true);
-
-  // Project all 8 corners of fullBox into camera view space -> guaranteed ZERO clipping!
   const corners = [
-    new THREE.Vector3(fullBox.min.x, fullBox.min.y, fullBox.min.z),
-    new THREE.Vector3(fullBox.min.x, fullBox.min.y, fullBox.max.z),
-    new THREE.Vector3(fullBox.min.x, fullBox.max.y, fullBox.min.z),
-    new THREE.Vector3(fullBox.min.x, fullBox.max.y, fullBox.max.z),
-    new THREE.Vector3(fullBox.max.x, fullBox.min.y, fullBox.min.z),
-    new THREE.Vector3(fullBox.max.x, fullBox.min.y, fullBox.max.z),
-    new THREE.Vector3(fullBox.max.x, fullBox.max.y, fullBox.min.z),
-    new THREE.Vector3(fullBox.max.x, fullBox.max.y, fullBox.max.z),
+    new THREE.Vector3(box.min.x, box.min.y, box.min.z),
+    new THREE.Vector3(box.min.x, box.min.y, box.max.z),
+    new THREE.Vector3(box.min.x, box.max.y, box.min.z),
+    new THREE.Vector3(box.min.x, box.max.y, box.max.z),
+    new THREE.Vector3(box.max.x, box.min.y, box.min.z),
+    new THREE.Vector3(box.max.x, box.min.y, box.max.z),
+    new THREE.Vector3(box.max.x, box.max.y, box.min.z),
+    new THREE.Vector3(box.max.x, box.max.y, box.max.z),
   ];
   const invView = orthoCam.matrixWorldInverse;
   let vxMin = Infinity, vxMax = -Infinity, vyMin = Infinity, vyMax = -Infinity;
@@ -946,9 +849,8 @@ function openManual2D() {
     vxMin = Math.min(vxMin, v.x); vxMax = Math.max(vxMax, v.x);
     vyMin = Math.min(vyMin, v.y); vyMax = Math.max(vyMax, v.y);
   });
-  const pad = 1.06; // Tight, crisp framing with clean breathing room
-  const fitW = (vxMax - vxMin) * pad;
-  const fitH = (vyMax - vyMin) * pad;
+  const fitW = Math.max(10, (vxMax - vxMin) * pad);
+  const fitH = Math.max(10, (vyMax - vyMin) * pad);
   const viewH = Math.max(fitH, fitW / aspect);
   const viewW = viewH * aspect;
   orthoCam.left = -viewW / 2;
@@ -956,44 +858,224 @@ function openManual2D() {
   orthoCam.top = viewH / 2;
   orthoCam.bottom = -viewH / 2;
   orthoCam.updateProjectionMatrix();
+  return orthoCam;
+}
 
-  // Hide all steps initially and render progressively in smooth chunks
-  stepGroups.forEach((g) => (g.visible = false));
-  const renderer2d = getManualRenderer();
+function makeManualScene() {
+  const s = new THREE.Scene();
+  s.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  s.environmentIntensity = 0.42;
+  s.add(new THREE.HemisphereLight(0xffffff, 0xdbeafe, 0.95));
+  const key = new THREE.DirectionalLight(0xfffdf7, 1.45);
+  key.position.set(220, 480, 260);
+  s.add(key);
+  const fill = new THREE.DirectionalLight(0xdbeafe, 0.65);
+  fill.position.set(-280, 220, -200);
+  s.add(fill);
+  return s;
+}
+
+function makeManualBrickMesh(p, blackMat, studRimGeo, rimDark, rimLight) {
+  const m = createBrickMesh(p, DATA.colors, false);
+  const isDark = p.color === 0;
+  const rimMat = isDark ? rimDark : rimLight;
+  m.traverse((child) => {
+    if (child.isMesh && isDark) child.material = blackMat;
+    if (child.isMesh && child.geometry === studGeo) {
+      const rim = new THREE.LineSegments(studRimGeo, rimMat);
+      rim.position.y = STUD_H / 2 + 0.15;
+      child.add(rim);
+    }
+  });
+  return m;
+}
+
+function renderBookletPage(stepIdx) {
+  if (!manualState) return;
+  const total = currentModel.steps.length;
+  const idx = Math.max(0, Math.min(total - 1, stepIdx));
+  manualState.pageIdx = idx;
+
+  const stepObj = currentModel.steps[idx];
+  const p0 = stepObj.parts[0];
+  const spec = PART_SPECS[p0.part] || { name: p0.part };
+  const col = DATA.colors[String(p0.color)] || { name: "Brick", hex: "#94a3b8" };
+
+  $("booklet-step-num").textContent = stepObj.step;
+  $("booklet-section").textContent = stepObj.section;
+  $("booklet-part-qty").textContent = `${stepObj.parts.length}×`;
+  $("booklet-part-name").textContent = spec.name;
+  $("booklet-part-color").textContent = col.name;
+  $("booklet-page-label").textContent = `${idx + 1} / ${total}`;
+  $("booklet-progress-fill").style.width = `${((idx + 1) / total) * 100}%`;
+
+  // Render full-page 3D step image (crisp 1100x680)
+  const { mScene, stepGroups, fullCam, orangeEdgeMat, blackMat, studRimGeo, rimDark, rimLight } = manualState;
+  stepGroups.forEach((g, i) => {
+    g.visible = i <= idx;
+    g.traverse((obj) => {
+      if (obj.isLineSegments && obj.userData.isBrickEdge) {
+        obj.material = i === idx ? orangeEdgeMat : obj.userData.origMat;
+      }
+    });
+  });
+  const rMain = getManualRenderer(1100, 680);
+  rMain.render(mScene, fullCam);
+  $("booklet-main-img").src = rMain.domElement.toDataURL("image/png");
+
+  // Render isolated 3D thumbnail of the required brick for the white callout box
+  const partScene = makeManualScene();
+  const isolatedPart = { part: p0.part, color: p0.color, pos: [0, 0, 0], rot: [1, 0, 0, 0, 1, 0, 0, 0, 1] };
+  const partMesh = makeManualBrickMesh(isolatedPart, blackMat, studRimGeo, rimDark, rimLight);
+  partScene.add(partMesh);
+  partMesh.updateMatrixWorld(true);
+  const partBox = new THREE.Box3().setFromObject(partMesh);
+  const camDir = new THREE.Vector3(-1, 0.72, 1.1).normalize();
+  const partCam = fitOrthoCameraToBox(partBox, 4 / 3, camDir, 1.28);
+  const rThumb = getManualRenderer(280, 210);
+  rThumb.render(partScene, partCam);
+  $("booklet-part-img").src = rThumb.domElement.toDataURL("image/png");
+}
+
+function openManual2D() {
+  if (!currentModel) return;
+  stopPlay();
+  const token = ++manualRenderToken;
+  $("manual-title").textContent = `📄 ${currentModel.emoji} ${currentModel.name} — Building Instructions`;
+  $("manual-overlay").classList.remove("hidden");
+
+  const blackMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color("#334155"),
+    roughness: 0.28,
+    metalness: 0.04,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.16,
+  });
+  const studRimGeo = new THREE.EdgesGeometry(new THREE.CylinderGeometry(STUD_R, STUD_R, 0.1, 18));
+  const rimDark = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 });
+  const rimLight = new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.25 });
   const orangeEdgeMat = new THREE.LineBasicMaterial({ color: 0xf97316, linewidth: 2 });
 
-  let idx = 0;
-  function renderChunk() {
-    if (token !== manualRenderToken) return;
-    const end = Math.min(idx + 4, stepGroups.length);
-    for (; idx < end; idx++) {
-      // Restore normal edge color on previous step
-      if (idx > 0) {
-        stepGroups[idx - 1].traverse((obj) => {
-          if (obj.isLineSegments && obj.userData.origMat) {
-            obj.material = obj.userData.origMat;
-          }
-        });
-      }
-      // Show current step with crisp orange outline
-      const g = stepGroups[idx];
-      g.visible = true;
-      g.traverse((obj) => {
-        if (obj.isLineSegments) {
-          obj.userData.origMat = obj.userData.origMat || obj.material;
-          obj.material = orangeEdgeMat;
+  const mScene = makeManualScene();
+  const root = new THREE.Group();
+  mScene.add(root);
+
+  const stepGroups = currentModel.steps.map((stepObj) => {
+    const g = new THREE.Group();
+    stepObj.parts.forEach((p) => {
+      const m = makeManualBrickMesh(p, blackMat, studRimGeo, rimDark, rimLight);
+      m.traverse((obj) => {
+        if (obj.isLineSegments && obj.geometry !== studRimGeo) {
+          obj.userData.isBrickEdge = true;
+          obj.userData.origMat = obj.material;
         }
       });
+      g.add(m);
+    });
+    root.add(g);
+    return g;
+  });
 
-      renderer2d.render(mScene, orthoCam);
-      cards[idx].src = renderer2d.domElement.toDataURL("image/png");
+  root.updateMatrixWorld(true);
+  const fullBox = new THREE.Box3().setFromObject(root);
+  const camDir = new THREE.Vector3(-1, 0.78, 1.05).normalize();
+  const fullCam = fitOrthoCameraToBox(fullBox, 1100 / 680, camDir, 1.12);
+
+  manualState = {
+    pageIdx: Math.max(0, currentStep - 1),
+    mScene, stepGroups, fullCam, orangeEdgeMat, blackMat, studRimGeo, rimDark, rimLight,
+  };
+
+  // Switch between Booklet & Grid views
+  const showBooklet = () => {
+    $("btn-manual-booklet").classList.add("active");
+    $("btn-manual-grid").classList.remove("active");
+    $("manual-booklet").classList.remove("hidden");
+    $("manual-grid").classList.add("hidden");
+    renderBookletPage(manualState.pageIdx);
+  };
+
+  const showGrid = () => {
+    $("btn-manual-grid").classList.add("active");
+    $("btn-manual-booklet").classList.remove("active");
+    $("manual-booklet").classList.add("hidden");
+    const gridEl = $("manual-grid");
+    gridEl.classList.remove("hidden");
+    if (gridEl.dataset.modelId === currentModel.id && gridEl.children.length) return;
+    gridEl.dataset.modelId = currentModel.id;
+    gridEl.innerHTML = "";
+
+    const cards = currentModel.steps.map((stepObj, sIdx) => {
+      const p0 = stepObj.parts[0];
+      const spec = PART_SPECS[p0.part] || { name: p0.part };
+      const col = DATA.colors[String(p0.color)] || { name: "Brick", hex: "#94a3b8" };
+      const card = document.createElement("div");
+      card.className = "manual-card";
+      card.innerHTML = `
+        <div class="manual-card-head">
+          <div style="display:flex;align-items:baseline;gap:6px;">
+            <span class="manual-step-num">${stepObj.step}</span>
+            <span style="font-size:0.7rem;font-weight:800;color:var(--muted);">${stepObj.section}</span>
+          </div>
+          <span class="manual-part-badge"><i style="background:${col.hex}"></i>${spec.name}</span>
+        </div>
+        <img class="manual-shot" alt="Step ${stepObj.step}" />
+      `;
+      card.onclick = () => {
+        manualState.pageIdx = sIdx;
+        showBooklet();
+      };
+      gridEl.appendChild(card);
+      return card.querySelector("img");
+    });
+
+    const gridCam = fitOrthoCameraToBox(fullBox, 780 / 480, camDir, 1.08);
+    const rGrid = getManualRenderer(780, 480);
+    stepGroups.forEach((g) => (g.visible = false));
+    let idx = 0;
+    function renderChunk() {
+      if (token !== manualRenderToken) return;
+      const end = Math.min(idx + 4, stepGroups.length);
+      for (; idx < end; idx++) {
+        if (idx > 0) {
+          stepGroups[idx - 1].traverse((obj) => {
+            if (obj.isLineSegments && obj.userData.isBrickEdge) obj.material = obj.userData.origMat;
+          });
+        }
+        const g = stepGroups[idx];
+        g.visible = true;
+        g.traverse((obj) => {
+          if (obj.isLineSegments && obj.userData.isBrickEdge) obj.material = orangeEdgeMat;
+        });
+        rGrid.render(mScene, gridCam);
+        cards[idx].src = rGrid.domElement.toDataURL("image/png");
+      }
+      if (idx < stepGroups.length) requestAnimationFrame(renderChunk);
     }
-    if (idx < stepGroups.length) {
-      requestAnimationFrame(renderChunk);
-    }
-  }
-  requestAnimationFrame(renderChunk);
+    requestAnimationFrame(renderChunk);
+  };
+
+  $("btn-manual-booklet").onclick = showBooklet;
+  $("btn-manual-grid").onclick = showGrid;
+  $("btn-booklet-prev").onclick = () => renderBookletPage(manualState.pageIdx - 1);
+  $("btn-booklet-next").onclick = () => renderBookletPage(manualState.pageIdx + 1);
+  $("btn-booklet-open-3d").onclick = () => {
+    manualRenderToken++;
+    $("manual-overlay").classList.add("hidden");
+    goToStep(manualState.pageIdx + 1, true);
+  };
+
+  showBooklet();
 }
+
+// Keyboard arrows flip booklet pages when Manual is open
+window.addEventListener("keydown", (e) => {
+  if (!manualState || $("manual-overlay").classList.contains("hidden")) return;
+  if ($("manual-booklet").classList.contains("hidden")) return;
+  if (e.key === "ArrowRight") renderBookletPage(manualState.pageIdx + 1);
+  if (e.key === "ArrowLeft") renderBookletPage(manualState.pageIdx - 1);
+  if (e.key === "Escape") $("manual-overlay").classList.add("hidden");
+});
 
 // --- Kit Loader & Bootstrap ---
 async function loadKit(kitMeta) {
