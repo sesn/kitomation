@@ -1192,6 +1192,47 @@ html, body {
   margin-top: 16px;
 }
 
+[data-theme="dark"] .topbar,
+[data-theme="dark"] .model-badge,
+[data-theme="dark"] .control-bar,
+[data-theme="dark"] .build-tray,
+[data-theme="dark"] .round-btn {
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+[data-theme="dark"] .mode-switch {
+  background: #0f172a;
+}
+
+[data-theme="dark"] .icon-btn,
+[data-theme="dark"] .ctrl-btn,
+[data-theme="dark"] .speed-btn,
+[data-theme="dark"] .anim-btn,
+[data-theme="dark"] .section-jump,
+[data-theme="dark"] .close-btn {
+  background: #334155;
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .gallery-modal {
+  background: #0f172a;
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .model-card,
+[data-theme="dark"] .kit-tab,
+[data-theme="dark"] .part-row,
+[data-theme="dark"] .celebrate-card {
+  background: #1e293b;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .model-card.active {
+  background: #3b1d22;
+  border-color: var(--red);
+}
+
 .hidden {
   display: none !important;
 }

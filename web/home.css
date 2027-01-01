@@ -162,12 +162,12 @@ code {
 }
 
 .btn-secondary {
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   padding: 13px 24px;
   font-size: 1.05rem;
   box-shadow: var(--shadow);
-  border: 2px solid #e2e8f0;
+  border: 2px solid rgba(148, 163, 184, 0.35);
 }
 
 /* Floating Bricks Illustration */
@@ -268,8 +268,8 @@ code {
   border-color: var(--accent, var(--blue));
 }
 .kit-add {
-  border: 3px dashed #cbd5e1;
-  background: rgba(255, 255, 255, 0.7);
+  border: 3px dashed rgba(148, 163, 184, 0.5);
+  background: var(--alt-bg);
 }
 .kit-emoji { font-size: 2.6rem; }
 .kit-num {
@@ -378,7 +378,7 @@ code {
   font-family: "Fredoka", sans-serif;
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--ink);
+  color: #1e293b;
   transition: transform 0.16s ease;
 }
 .support-qr:hover { transform: scale(1.04); }
