@@ -1,0 +1,7 @@
+Package {
+    name: "kitomation"
+    version: "0.1.0"
+    ffi: Ffi {
+        symbols: ["bricks_collide", "is_supported_by"]
+    }
+}

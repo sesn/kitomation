@@ -10,7 +10,8 @@ export async function loadValidator() {
       const { instance } = await WebAssembly.instantiate(bytes, {});
       return {
         engine: "blood-wasm",
-        countIssues: (bricks) => instance.exports.count_issues?.(bricks.length) ?? 0,
+        bricksCollide: (...args) => instance.exports.bricks_collide(...args),
+        isSupportedBy: (...args) => instance.exports.is_supported_by(...args),
       };
     }
   } catch (_) {
