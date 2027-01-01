@@ -488,11 +488,22 @@ function goToStep(stepNum, withSound = true) {
 
   clearGhosts();
 
+  // Clear any in-flight drop animations when scrubbing/jumping so bricks never look stuck floating
+  if (Math.abs(target - prev) !== 1 || target < prev) {
+    for (let i = animations.length - 1; i >= 0; i--) {
+      const m = animations[i];
+      m.position.copy(m.userData.basePos);
+      m.scale.copy(m.userData.baseScale);
+      if (m.userData.baseRot) m.rotation.copy(m.userData.baseRot);
+    }
+    animations.length = 0;
+  }
+
   placedMeshes.forEach((stepMeshes, idx) => {
     const s = idx + 1;
     stepMeshes.forEach((m) => {
       const shouldShow = s <= currentStep;
-      if (shouldShow && !m.visible && s > prev) {
+      if (shouldShow && !m.visible && s > prev && target - prev === 1) {
         m.visible = true;
         animateDropIn(m);
       } else {
