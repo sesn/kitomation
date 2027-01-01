@@ -907,8 +907,10 @@ function openManual2D() {
   const midX = (minX + maxX) / 2;
   const midY = (minY + maxY) / 2;
   const midZ = (minZ + maxZ) / 2;
-  const span = Math.max(maxX - minX, maxZ - minZ, 120) + 100;
-  const scale = 190 / span;
+  const span = Math.max(maxX - minX, maxZ - minZ, 120) + 60;
+  const DPR = 3; // Crisp Retina / print-grade resolution
+  const lw = 260, lh = 160;
+  const scale = 250 / span;
 
   currentModel.steps.forEach((stepObj, idx) => {
     const p0 = stepObj.parts[0];
@@ -922,7 +924,7 @@ function openManual2D() {
         <span class="manual-step-num">${stepObj.step}</span>
         <span class="manual-part-badge"><i style="background:${col.hex}"></i>${spec.name}</span>
       </div>
-      <canvas width="260" height="150"></canvas>
+      <canvas width="${lw * DPR}" height="${lh * DPR}"></canvas>
     `;
     card.onclick = () => {
       $("manual-overlay").classList.add("hidden");
@@ -931,8 +933,9 @@ function openManual2D() {
     gridEl.appendChild(card);
 
     const ctx = card.querySelector("canvas").getContext("2d");
-    const cx = 130 - (midX - midZ) * 0.866 * scale;
-    const cy = 86 - (midX + midZ) * 0.45 * scale + midY * scale;
+    ctx.scale(DPR, DPR);
+    const cx = lw / 2 - (midX - midZ) * 0.866 * scale;
+    const cy = lh * 0.56 - (midX + midZ) * 0.45 * scale + midY * scale;
 
     // Collect parts up to this step, sort back-to-front by (x + z - y)
     const items = [];
