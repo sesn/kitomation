@@ -352,7 +352,7 @@ function createBrickMesh(partObj, colors, isGhost = false) {
   group.applyMatrix4(m);
   // Subtle inset matching the LDraw contact screen (eliminates coplanar z-fighting)
   if (!isGhost && (spec.shape === "slope" || spec.shape === "wedge")) {
-    group.scale.multiplyScalar(0.992);
+    group.scale.multiplyScalar(0.955);
   }
   group.userData = { basePos: group.position.clone(), baseScale: group.scale.clone(), isGhost };
   return group;
