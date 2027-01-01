@@ -807,116 +807,37 @@ function wireEvents() {
   });
 }
 
-// --- 2D Classic Isometric Manual Renderer ---
-function isoProject(x, y, z, scale, cx, cy) {
-  return [
-    cx + (x - z) * 0.866 * scale,
-    cy + (x + z) * 0.45 * scale - y * scale,
-  ];
-}
+// --- High-Quality 3D Orthographic Manual Renderer ---
+// Uses an offscreen Three.js WebGLRenderer with the exact model meshes & real depth buffer:
+// ZERO z-order bugs, ZERO clipping, razor-sharp 3D studs, and bright orange new-part highlights.
+let manualRenderer = null;
+let manualRenderToken = 0;
 
-function drawIsoBox(ctx, part, colors, isNew, scale, cx, cy) {
-  const spec = PART_SPECS[part.part] || { w: 1, d: 2, h: 1 };
-  const r = part.rot;
-  const hw = (spec.w * STUD) / 2;
-  const hd = (spec.d * STUD) / 2;
-  const hh = spec.h * PLATE;
-  const [px, py, pz] = part.pos;
-
-  // Transform local corner (lx, ly, lz) from LDraw (Y-down) to world (Y-up)
-  const pt = (lx, ly, lz) => {
-    const wx = px + r[0] * lx + r[1] * ly + r[2] * lz;
-    const wy = -(py + r[3] * lx + r[4] * ly + r[5] * lz);
-    const wz = pz + r[6] * lx + r[7] * ly + r[8] * lz;
-    return isoProject(wx, wy, wz, scale, cx, cy);
-  };
-
-  const info = colors[String(part.color)] || { hex: "#94a3b8" };
-  const base = new THREE.Color(info.hex);
-  const topHex = `#${base.clone().offsetHSL(0, 0, 0.08).getHexString()}`;
-  const leftHex = `#${base.clone().offsetHSL(0, 0, -0.06).getHexString()}`;
-  const rightHex = `#${base.clone().offsetHSL(0, 0, -0.16).getHexString()}`;
-
-  const t0 = pt(-hw, 0, -hd), t1 = pt(hw, 0, -hd), t2 = pt(hw, 0, hd), t3 = pt(-hw, 0, hd);
-  const b0 = pt(-hw, hh, -hd), b1 = pt(hw, hh, -hd), b2 = pt(hw, hh, hd), b3 = pt(-hw, hh, hd);
-
-  ctx.lineJoin = "round";
-  ctx.lineWidth = isNew ? 2 : 1;
-  ctx.strokeStyle = isNew ? "#f97316" : "#0f172a";
-
-  const face = (pts, fill) => {
-    ctx.beginPath();
-    ctx.moveTo(pts[0][0], pts[0][1]);
-    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-    ctx.closePath();
-    ctx.fillStyle = fill;
-    ctx.fill();
-    ctx.stroke();
-  };
-
-  face([t3, t2, b2, b3], leftHex);
-  face([t2, t1, b1, b2], rightHex);
-  face([t0, t1, t2, t3], topHex);
-
-  // Draw crisp 3D isometric studs on top face for bricks/plates/technic/wedge
-  const shape = spec.shape || "plate";
-  if (["brick", "plate", "technic", "wedge"].includes(shape)) {
-    const sx = Math.max(1, Math.round(spec.w));
-    const sz = Math.max(1, Math.round(spec.d));
-    const rPx = Math.max(1.2, STUD_R * scale * 0.72);
-    const hPx = Math.max(1.0, STUD_H * scale * 0.75);
-    ctx.lineWidth = 0.7;
-    ctx.strokeStyle = isNew ? "#c2410c" : "rgba(15,23,42,0.55)";
-    for (let ix = 0; ix < sx; ix++) {
-      for (let iz = 0; iz < sz; iz++) {
-        const lx = (ix - (sx - 1) / 2) * STUD;
-        const lz = (iz - (sz - 1) / 2) * STUD;
-        const [sxPos, syPos] = pt(lx, 0, lz);
-        // Stud cylinder side
-        ctx.fillStyle = leftHex;
-        ctx.beginPath();
-        ctx.ellipse(sxPos, syPos, rPx, rPx * 0.55, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        // Stud raised top cap
-        ctx.fillStyle = topHex;
-        ctx.beginPath();
-        ctx.ellipse(sxPos, syPos - hPx, rPx, rPx * 0.55, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-    }
+function getManualRenderer() {
+  if (!manualRenderer) {
+    manualRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    manualRenderer.setSize(780, 480);
+    manualRenderer.setPixelRatio(1);
+    manualRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+    manualRenderer.toneMappingExposure = 0.96;
   }
+  return manualRenderer;
 }
 
 function openManual2D() {
   if (!currentModel) return;
   stopPlay();
-  $("manual-title").textContent = `📄 ${currentModel.emoji} ${currentModel.name} — 2D Manual`;
+  const token = ++manualRenderToken;
+  $("manual-title").textContent = `📄 ${currentModel.emoji} ${currentModel.name} — 3D Manual`;
   const gridEl = $("manual-grid");
   gridEl.innerHTML = "";
   $("manual-overlay").classList.remove("hidden");
 
-  // Compute model center for consistent framing across every step card
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
-  currentModel.steps.forEach((s) => s.parts.forEach((p) => {
-    minX = Math.min(minX, p.pos[0]); maxX = Math.max(maxX, p.pos[0]);
-    minY = Math.min(minY, -p.pos[1]); maxY = Math.max(maxY, -p.pos[1]);
-    minZ = Math.min(minZ, p.pos[2]); maxZ = Math.max(maxZ, p.pos[2]);
-  }));
-  const midX = (minX + maxX) / 2;
-  const midY = (minY + maxY) / 2;
-  const midZ = (minZ + maxZ) / 2;
-  const span = Math.max(maxX - minX, maxZ - minZ, 120) + 60;
-  const DPR = 3; // Crisp Retina / print-grade resolution
-  const lw = 260, lh = 160;
-  const scale = 250 / span;
-
-  currentModel.steps.forEach((stepObj, idx) => {
+  // Build card placeholders immediately so the modal opens instantaneously
+  const cards = currentModel.steps.map((stepObj) => {
     const p0 = stepObj.parts[0];
     const spec = PART_SPECS[p0.part] || { name: p0.part };
     const col = DATA.colors[String(p0.color)] || { name: "Brick", hex: "#94a3b8" };
-
     const card = document.createElement("div");
     card.className = "manual-card";
     card.innerHTML = `
@@ -924,27 +845,119 @@ function openManual2D() {
         <span class="manual-step-num">${stepObj.step}</span>
         <span class="manual-part-badge"><i style="background:${col.hex}"></i>${spec.name}</span>
       </div>
-      <canvas width="${lw * DPR}" height="${lh * DPR}"></canvas>
+      <img class="manual-shot" alt="Step ${stepObj.step}" />
     `;
     card.onclick = () => {
+      manualRenderToken++;
       $("manual-overlay").classList.add("hidden");
       goToStep(stepObj.step, true);
     };
     gridEl.appendChild(card);
-
-    const ctx = card.querySelector("canvas").getContext("2d");
-    ctx.scale(DPR, DPR);
-    const cx = lw / 2 - (midX - midZ) * 0.866 * scale;
-    const cy = lh * 0.56 - (midX + midZ) * 0.45 * scale + midY * scale;
-
-    // Collect parts up to this step, sort back-to-front by (x + z - y)
-    const items = [];
-    for (let s = 0; s <= idx; s++) {
-      currentModel.steps[s].parts.forEach((p) => items.push({ p, isNew: s === idx }));
-    }
-    items.sort((a, b) => (a.p.pos[0] + a.p.pos[2] - a.p.pos[1]) - (b.p.pos[0] + b.p.pos[2] - b.p.pos[1]));
-    items.forEach(({ p, isNew }) => drawIsoBox(ctx, p, DATA.colors, isNew, scale, cx, cy));
+    return card.querySelector("img");
   });
+
+  // Build a dedicated clean studio scene using exact model meshes
+  const mScene = new THREE.Scene();
+  mScene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.85));
+  const key = new THREE.DirectionalLight(0xfffdf7, 1.2);
+  key.position.set(280, 460, 260);
+  mScene.add(key);
+  const fill = new THREE.DirectionalLight(0xcde7ff, 0.45);
+  fill.position.set(-280, 180, -240);
+  mScene.add(fill);
+
+  const root = new THREE.Group();
+  mScene.add(root);
+
+  const stepGroups = currentModel.steps.map((stepObj) => {
+    const g = new THREE.Group();
+    stepObj.parts.forEach((p) => {
+      const m = createBrickMesh(p, DATA.colors, false);
+      g.add(m);
+    });
+    root.add(g);
+    return g;
+  });
+
+  // Compute full-model bounding box in world space so every card shares the exact same framing
+  root.updateMatrixWorld(true);
+  const fullBox = new THREE.Box3().setFromObject(root);
+  const center = fullBox.getCenter(new THREE.Vector3());
+
+  // Set up crisp isometric orthographic camera
+  const W = 780, H = 480;
+  const aspect = W / H;
+  const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 4000);
+  const camDir = new THREE.Vector3(-1, 0.78, 1.05).normalize();
+  orthoCam.position.copy(center).addScaledVector(camDir, 1000);
+  orthoCam.lookAt(center);
+  orthoCam.updateMatrixWorld(true);
+
+  // Project all 8 corners of fullBox into camera view space -> guaranteed ZERO clipping!
+  const corners = [
+    new THREE.Vector3(fullBox.min.x, fullBox.min.y, fullBox.min.z),
+    new THREE.Vector3(fullBox.min.x, fullBox.min.y, fullBox.max.z),
+    new THREE.Vector3(fullBox.min.x, fullBox.max.y, fullBox.min.z),
+    new THREE.Vector3(fullBox.min.x, fullBox.max.y, fullBox.max.z),
+    new THREE.Vector3(fullBox.max.x, fullBox.min.y, fullBox.min.z),
+    new THREE.Vector3(fullBox.max.x, fullBox.min.y, fullBox.max.z),
+    new THREE.Vector3(fullBox.max.x, fullBox.max.y, fullBox.min.z),
+    new THREE.Vector3(fullBox.max.x, fullBox.max.y, fullBox.max.z),
+  ];
+  const invView = orthoCam.matrixWorldInverse;
+  let vxMin = Infinity, vxMax = -Infinity, vyMin = Infinity, vyMax = -Infinity;
+  corners.forEach((c) => {
+    const v = c.clone().applyMatrix4(invView);
+    vxMin = Math.min(vxMin, v.x); vxMax = Math.max(vxMax, v.x);
+    vyMin = Math.min(vyMin, v.y); vyMax = Math.max(vyMax, v.y);
+  });
+  const pad = 1.18; // 18% breathing room on all 4 sides
+  const fitW = (vxMax - vxMin) * pad;
+  const fitH = (vyMax - vyMin) * pad;
+  const viewH = Math.max(fitH, fitW / aspect);
+  const viewW = viewH * aspect;
+  orthoCam.left = -viewW / 2;
+  orthoCam.right = viewW / 2;
+  orthoCam.top = viewH / 2;
+  orthoCam.bottom = -viewH / 2;
+  orthoCam.updateProjectionMatrix();
+
+  // Hide all steps initially and render progressively in smooth chunks
+  stepGroups.forEach((g) => (g.visible = false));
+  const renderer2d = getManualRenderer();
+  const orangeEdgeMat = new THREE.LineBasicMaterial({ color: 0xf97316, linewidth: 2 });
+
+  let idx = 0;
+  function renderChunk() {
+    if (token !== manualRenderToken) return;
+    const end = Math.min(idx + 4, stepGroups.length);
+    for (; idx < end; idx++) {
+      // Restore normal edge color on previous step
+      if (idx > 0) {
+        stepGroups[idx - 1].traverse((obj) => {
+          if (obj.isLineSegments && obj.userData.origMat) {
+            obj.material = obj.userData.origMat;
+          }
+        });
+      }
+      // Show current step with crisp orange outline
+      const g = stepGroups[idx];
+      g.visible = true;
+      g.traverse((obj) => {
+        if (obj.isLineSegments) {
+          obj.userData.origMat = obj.userData.origMat || obj.material;
+          obj.material = orangeEdgeMat;
+        }
+      });
+
+      renderer2d.render(mScene, orthoCam);
+      cards[idx].src = renderer2d.domElement.toDataURL("image/png");
+    }
+    if (idx < stepGroups.length) {
+      requestAnimationFrame(renderChunk);
+    }
+  }
+  requestAnimationFrame(renderChunk);
 }
 
 // --- Kit Loader & Bootstrap ---
