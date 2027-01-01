@@ -857,6 +857,36 @@ function drawIsoBox(ctx, part, colors, isNew, scale, cx, cy) {
   face([t3, t2, b2, b3], leftHex);
   face([t2, t1, b1, b2], rightHex);
   face([t0, t1, t2, t3], topHex);
+
+  // Draw crisp 3D isometric studs on top face for bricks/plates/technic/wedge
+  const shape = spec.shape || "plate";
+  if (["brick", "plate", "technic", "wedge"].includes(shape)) {
+    const sx = Math.max(1, Math.round(spec.w));
+    const sz = Math.max(1, Math.round(spec.d));
+    const rPx = Math.max(1.2, STUD_R * scale * 0.72);
+    const hPx = Math.max(1.0, STUD_H * scale * 0.75);
+    ctx.lineWidth = 0.7;
+    ctx.strokeStyle = isNew ? "#c2410c" : "rgba(15,23,42,0.55)";
+    for (let ix = 0; ix < sx; ix++) {
+      for (let iz = 0; iz < sz; iz++) {
+        const lx = (ix - (sx - 1) / 2) * STUD;
+        const lz = (iz - (sz - 1) / 2) * STUD;
+        const [sxPos, syPos] = pt(lx, 0, lz);
+        // Stud cylinder side
+        ctx.fillStyle = leftHex;
+        ctx.beginPath();
+        ctx.ellipse(sxPos, syPos, rPx, rPx * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Stud raised top cap
+        ctx.fillStyle = topHex;
+        ctx.beginPath();
+        ctx.ellipse(sxPos, syPos - hPx, rPx, rPx * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+  }
 }
 
 function openManual2D() {
