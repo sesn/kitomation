@@ -3,56 +3,956 @@
     {
       "modelNumber": "3128",
       "name": "Architect 3128",
-      "emoji": "🏗️",
+      "emoji": "\ud83c\udfd7\ufe0f",
       "status": "done",
       "builds": 18,
       "kitId": "architect-3128",
       "notes": "All 18 alternative builds live with 3D Step Guide, Virtual Build, and Printable Manual."
     },
     {
-      "modelNumber": "31074",
-      "name": "Rocket Rally Car (Ref Inventory)",
-      "emoji": "🚀",
+      "modelNumber": "6675229",
+      "name": "Ferrari F80",
+      "emoji": "\ud83e\uddf1",
       "status": "planned",
-      "builds": 3,
+      "builds": 1,
       "kitId": null,
-      "notes": "Reference inventory shared with Architect 3128."
+      "notes": "Rebrickable 2027 \u00b7 50 parts"
     },
     {
-      "modelNumber": "31088",
-      "name": "Deep Sea Creatures",
-      "emoji": "🦈",
+      "modelNumber": "4000351",
+      "name": "FIFA World Cup Official Trophy \u2013 Champions Edition",
+      "emoji": "\ud83e\uddf1",
       "status": "planned",
-      "builds": 3,
+      "builds": 1,
       "kitId": null,
-      "notes": "Shark, squid, and angler fish builds."
+      "notes": "Rebrickable 2026 \u00b7 2845 parts"
     },
     {
-      "modelNumber": "31100",
-      "name": "Sports Car",
-      "emoji": "🏎️",
+      "modelNumber": "4000049",
+      "name": "Vintage LEGO Logo",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1614 parts"
+    },
+    {
+      "modelNumber": "4000048",
+      "name": "Bugatti Type 35",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1600 parts"
+    },
+    {
+      "modelNumber": "910068",
+      "name": "University of Science",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 3982 parts"
+    },
+    {
+      "modelNumber": "910066",
+      "name": "Brick Railroad Locomotive",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1348 parts"
+    },
+    {
+      "modelNumber": "910065",
+      "name": "Coconut Cape",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 2388 parts"
+    },
+    {
+      "modelNumber": "910064",
+      "name": "Dustmark Keep",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 3960 parts"
+    },
+    {
+      "modelNumber": "910062",
+      "name": "Alchemist's Shop",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 2319 parts"
+    },
+    {
+      "modelNumber": "910061",
+      "name": "Antique Collection",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1504 parts"
+    },
+    {
+      "modelNumber": "910060",
+      "name": "Sushi Restaurant",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 3604 parts"
+    },
+    {
+      "modelNumber": "910059",
+      "name": "Privateer Frigate Fortuna",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 4092 parts"
+    },
+    {
+      "modelNumber": "910058",
+      "name": "Sequoia Tree Trail",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 3187 parts"
+    },
+    {
+      "modelNumber": "910057",
+      "name": "Outlaw Forest Den",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 2623 parts"
+    },
+    {
+      "modelNumber": "910055",
+      "name": "Gold Mine Expedition",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 3387 parts"
+    },
+    {
+      "modelNumber": "910054",
+      "name": "The Art Factory",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 2567 parts"
+    },
+    {
+      "modelNumber": "80123",
+      "name": "Spring Festival Voyage",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1529 parts"
+    },
+    {
+      "modelNumber": "80121",
+      "name": "Ancient Moon-Gazing Inn",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1530 parts"
+    },
+    {
+      "modelNumber": "77984",
+      "name": "Jurassic Park Jeep Wrangler",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1924 parts"
+    },
+    {
+      "modelNumber": "77082",
+      "name": "Rave Cave",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1963 parts"
+    },
+    {
+      "modelNumber": "76476",
+      "name": "The Ministry of Magic \u2013 Collectors' Edition",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 3492 parts"
+    },
+    {
+      "modelNumber": "76473",
+      "name": "Hogwarts Castle: East Wing",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 2164 parts"
+    },
+    {
+      "modelNumber": "76466",
+      "name": "Sorcerer's Stone \u2013 Collectors' Edition",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1571 parts"
+    },
+    {
+      "modelNumber": "76355",
+      "name": "Batman Returns Batmobile",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 2269 parts"
+    },
+    {
+      "modelNumber": "76354",
+      "name": "S.H.I.E.L.D. Helicarrier",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 3057 parts"
+    },
+    {
+      "modelNumber": "76344",
+      "name": "Iron Man Mark 3 Collectors' Edition",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1297 parts"
+    },
+    {
+      "modelNumber": "75646",
+      "name": "Garp's Marine Battleship",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1698 parts"
+    },
+    {
+      "modelNumber": "75457",
+      "name": "Executor Super Star Destroyer",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 6130 parts"
+    },
+    {
+      "modelNumber": "75455",
+      "name": "Boba Fett",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1544 parts"
+    },
+    {
+      "modelNumber": "75454",
+      "name": "Imperial Remnant AT-AT with INT-4",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1453 parts"
+    },
+    {
+      "modelNumber": "75453",
+      "name": "Offworld Sandcrawler and Mudhorn",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1684 parts"
+    },
+    {
+      "modelNumber": "75442",
+      "name": "The Mandalorian's N-1 Starfighter",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1809 parts"
+    },
+    {
+      "modelNumber": "72423",
+      "name": "Shrek, Donkey & Puss in Boots",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1403 parts"
+    },
+    {
+      "modelNumber": "72306",
+      "name": "PlayStation",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1911 parts"
+    },
+    {
+      "modelNumber": "72154",
+      "name": "Iconic Trainer Moments Pok\u00e9 Ball",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 2386 parts"
+    },
+    {
+      "modelNumber": "72153",
+      "name": "Venusaur, Charizard and Blastoise",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 6838 parts"
+    },
+    {
+      "modelNumber": "72152",
+      "name": "Pikachu and Pok\u00e9 Ball",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 2050 parts"
+    },
+    {
+      "modelNumber": "72051",
+      "name": "Donkey Kong Arcade",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1371 parts"
+    },
+    {
+      "modelNumber": "72050",
+      "name": "Mario Kart \u2013 Luigi & Mach 8",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 2234 parts"
+    },
+    {
+      "modelNumber": "71872",
+      "name": "Ultra Dragon Battle",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 2178 parts"
+    },
+    {
+      "modelNumber": "71870",
+      "name": "The Twin Titan Mechs",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1708 parts"
+    },
+    {
+      "modelNumber": "71861",
+      "name": "The Old Town 15th Anniversary",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 4852 parts"
+    },
+    {
+      "modelNumber": "71860",
+      "name": "Lloyd's Titan Mech 15th Anniversary",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1293 parts"
+    },
+    {
+      "modelNumber": "71515",
+      "name": "Tiger Shark Tank",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1548 parts"
+    },
+    {
+      "modelNumber": "60508",
+      "name": "Police Train Heist",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1313 parts"
+    },
+    {
+      "modelNumber": "45834",
+      "name": "BIOGLOW Future Edition Set",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1990 parts"
+    },
+    {
+      "modelNumber": "45832",
+      "name": "BIOGLOW Challenge Set",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 2096 parts"
+    },
+    {
+      "modelNumber": "43302",
+      "name": "Main Street, U.S.A.",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 3899 parts"
+    },
+    {
+      "modelNumber": "43301",
+      "name": "Toy Story Slinky Dog Bookends",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1311 parts"
+    },
+    {
+      "modelNumber": "43300",
+      "name": "Winnie the Pooh",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1399 parts"
+    },
+    {
+      "modelNumber": "43020",
+      "name": "FIFA World Cup Official Trophy",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 2842 parts"
+    },
+    {
+      "modelNumber": "43019",
+      "name": "Football",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1498 parts"
+    },
+    {
+      "modelNumber": "43018",
+      "name": "Lionel Messi \u2013 Celebration",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1431 parts"
+    },
+    {
+      "modelNumber": "42728",
+      "name": "Heartlake City Art & Design School",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2027 \u00b7 710 parts"
+    },
+    {
+      "modelNumber": "42726",
+      "name": "Birthday Pajama Party",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2027 \u00b7 310 parts"
+    },
+    {
+      "modelNumber": "42719",
+      "name": "Heartlake City Shopping Mall",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2027 \u00b7 852 parts"
+    },
+    {
+      "modelNumber": "42718",
+      "name": "Friendship Party Bus",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2027 \u00b7 676 parts"
+    },
+    {
+      "modelNumber": "42715",
+      "name": "Heartlake City Chocolate & Candy Store",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2027 \u00b7 372 parts"
+    },
+    {
+      "modelNumber": "42714",
+      "name": "Birthday Party Cupcake",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2027 \u00b7 158 parts"
+    },
+    {
+      "modelNumber": "42713",
+      "name": "Yummy Donut Truck",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2027 \u00b7 94 parts"
+    },
+    {
+      "modelNumber": "42712",
+      "name": "Dog Fashion Show",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2027 \u00b7 224 parts"
+    },
+    {
+      "modelNumber": "42711",
+      "name": "Handbag & Accessories Shop",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2027 \u00b7 119 parts"
+    },
+    {
+      "modelNumber": "42709",
+      "name": "Pet Care & Play Center",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2027 \u00b7 366 parts"
+    },
+    {
+      "modelNumber": "42708",
+      "name": "Bunny Spring Picnic",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2027 \u00b7 184 parts"
+    },
+    {
+      "modelNumber": "42706",
+      "name": "Baby Panda Playground",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2027 \u00b7 81 parts"
+    },
+    {
+      "modelNumber": "42704",
+      "name": "Heartlake City Grand Hotel",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1411 parts"
+    },
+    {
+      "modelNumber": "42691",
+      "name": "Garden Restaurant",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1465 parts"
+    },
+    {
+      "modelNumber": "42240",
+      "name": "Aston Martin Aramco AMR25 F1 Car",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1547 parts"
+    },
+    {
+      "modelNumber": "42232",
+      "name": "Koenigsegg Sadair's Spear Megacar",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 4104 parts"
+    },
+    {
+      "modelNumber": "42231",
+      "name": "Fast and Furious Dodge Charger R/T Car",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1516 parts"
+    },
+    {
+      "modelNumber": "42228",
+      "name": "McLaren MCL39 F1 Car",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1675 parts"
+    },
+    {
+      "modelNumber": "42224",
+      "name": "Porsche 911 GT3 R REXY AO Racing Car",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1313 parts"
+    },
+    {
+      "modelNumber": "40955",
+      "name": "Maersk Dual-Fuel Container Vessel",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1516 parts"
+    },
+    {
+      "modelNumber": "40507",
+      "name": "I \u2764\ufe0f Billund",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1404 parts"
+    },
+    {
+      "modelNumber": "31388",
+      "name": "Wild Animals: Family of Koalas",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1536 parts"
+    },
+    {
+      "modelNumber": "31221",
+      "name": "Gustav Klimt \u2013 The Kiss",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 4000 parts"
+    },
+    {
+      "modelNumber": "31220",
+      "name": "Claude Monet \u2013 Bridge over a Pond of Water Lilies",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 3179 parts"
+    },
+    {
+      "modelNumber": "31218",
+      "name": "Japanese Cherry Blossom Landscape",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1892 parts"
+    },
+    {
+      "modelNumber": "31124",
+      "name": "Super Robot",
+      "emoji": "\ud83e\uddbe",
       "status": "planned",
       "builds": 3,
       "kitId": null,
-      "notes": "Waiting for LDraw (.ldr) files and parts CSV."
+      "notes": "Robot, dragon, and jet plane builds."
     },
     {
       "modelNumber": "31111",
       "name": "Cyber Drone",
-      "emoji": "🤖",
+      "emoji": "\ud83e\udd16",
       "status": "planned",
       "builds": 3,
       "kitId": null,
       "notes": "Drone, cyber mech, and scooter builds."
     },
     {
-      "modelNumber": "31124",
-      "name": "Super Robot",
-      "emoji": "🦾",
+      "modelNumber": "31100",
+      "name": "Sports Car",
+      "emoji": "\ud83c\udfce\ufe0f",
       "status": "planned",
       "builds": 3,
       "kitId": null,
-      "notes": "Robot, dragon, and jet plane builds."
+      "notes": "Waiting for LDraw (.ldr) files and parts CSV."
+    },
+    {
+      "modelNumber": "31088",
+      "name": "Deep Sea Creatures",
+      "emoji": "\ud83e\udd88",
+      "status": "planned",
+      "builds": 3,
+      "kitId": null,
+      "notes": "Shark, squid, and angler fish builds."
+    },
+    {
+      "modelNumber": "31074",
+      "name": "Rocket Rally Car (Ref Inventory)",
+      "emoji": "\ud83d\ude80",
+      "status": "planned",
+      "builds": 3,
+      "kitId": null,
+      "notes": "Reference inventory shared with Architect 3128."
+    },
+    {
+      "modelNumber": "21376",
+      "name": "Orange Cat",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1755 parts"
+    },
+    {
+      "modelNumber": "21375",
+      "name": "Godzilla",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 5363 parts"
+    },
+    {
+      "modelNumber": "21373",
+      "name": "Downton Abbey",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 4712 parts"
+    },
+    {
+      "modelNumber": "21369",
+      "name": "The X-Files",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1478 parts"
+    },
+    {
+      "modelNumber": "21367",
+      "name": "Tintin Moon Rocket",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1283 parts"
+    },
+    {
+      "modelNumber": "21067",
+      "name": "Tower Bridge",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 3745 parts"
+    },
+    {
+      "modelNumber": "21066",
+      "name": "New York City \u2013 The Big Apple",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1465 parts"
+    },
+    {
+      "modelNumber": "21065",
+      "name": "Sagrada Fam\u00edlia",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 12060 parts"
+    },
+    {
+      "modelNumber": "11390",
+      "name": "Dragon Ball: Shenron & Goku",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1764 parts"
+    },
+    {
+      "modelNumber": "11388",
+      "name": "Venetian Neighborhood",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 5683 parts"
+    },
+    {
+      "modelNumber": "11387",
+      "name": "Holiday House",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1354 parts"
+    },
+    {
+      "modelNumber": "11386",
+      "name": "SpongeBob SquarePants: Bikini Bottom",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1794 parts"
+    },
+    {
+      "modelNumber": "11385",
+      "name": "Star Trek: U.S.S. Enterprise NCC-1701 Bridge",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1701 parts"
+    },
+    {
+      "modelNumber": "11384",
+      "name": "Golden Retriever Puppy",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 2102 parts"
+    },
+    {
+      "modelNumber": "11383",
+      "name": "Mayor Manor",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1420 parts"
+    },
+    {
+      "modelNumber": "11381",
+      "name": "Jaguar E-type",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1682 parts"
+    },
+    {
+      "modelNumber": "11379",
+      "name": "Bookstore: Book Nook",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1690 parts"
+    },
+    {
+      "modelNumber": "11378",
+      "name": "Douglas DC-3 PAN AM Airliner",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 1903 parts"
+    },
+    {
+      "modelNumber": "11377",
+      "name": "The Lord of the Rings: Minas Tirith",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 8278 parts"
+    },
+    {
+      "modelNumber": "11374",
+      "name": "Arcade Pinball Machine",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 2274 parts"
+    },
+    {
+      "modelNumber": "11371",
+      "name": "Shopping Street",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 3457 parts"
+    },
+    {
+      "modelNumber": "11370",
+      "name": "Stranger Things: The Creel House",
+      "emoji": "\ud83e\uddf1",
+      "status": "planned",
+      "builds": 1,
+      "kitId": null,
+      "notes": "Rebrickable 2026 \u00b7 2593 parts"
     }
   ]
 }
