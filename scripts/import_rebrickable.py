@@ -58,6 +58,8 @@ def main():
         if year < args.min_year or parts < args.min_parts:
             continue
         if set_num in by_num:
+            if not by_num[set_num].get("imgUrl") and row.get("img_url"):
+                by_num[set_num]["imgUrl"] = row["img_url"].strip()
             continue
 
         by_num[set_num] = {
@@ -67,6 +69,7 @@ def main():
             "status": "planned",
             "builds": 1,
             "kitId": None,
+            "imgUrl": (row.get("img_url") or "").strip(),
             "notes": f"Rebrickable {year} · {parts} parts",
         }
         added += 1

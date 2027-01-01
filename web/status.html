@@ -94,6 +94,15 @@
       grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
       gap: 16px;
     }
+    .status-thumb {
+      width: 100%;
+      height: 150px;
+      border-radius: 14px;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 8px;
+      display: block;
+    }
     .status-card {
       background: var(--card);
       border-radius: 22px;
@@ -205,8 +214,9 @@
         const card = document.createElement("article");
         card.className = `status-card ${isDone ? "done" : ""}`;
         card.innerHTML = `
+          ${s.imgUrl ? `<img class="status-thumb" src="${s.imgUrl}" alt="${s.name}" loading="lazy" />` : ""}
           <div class="status-card-head">
-            <span style="font-size:1.9rem;">${s.emoji || "🧱"}</span>
+            <span style="font-size:1.7rem;">${s.emoji || "🧱"}</span>
             <span class="status-badge ${isDone ? "badge-done" : "badge-planned"}">
               ${isDone ? "✅ Live" : "🚧 Planned"}
             </span>
